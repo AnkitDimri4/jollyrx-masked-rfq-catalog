@@ -23,7 +23,7 @@ All CONFIG blocks in this repo hold placeholders such as `REPLACE_WITH_STORE_ORG
 | Public endpoint used to read vault | Custom API only inserts RFQs; reply is ok / error code / reference | `deluge/04_submit_rfq_custom_api.dg` |
 | Probing which Node IDs exist | Same generic error for unknown and unpublished nodes | `deluge/04_submit_rfq_custom_api.dg` |
 | Spam / bots | Server validation, honeypot field, 5 RFQs per email per hour | `deluge/04_submit_rfq_custom_api.dg` |
-| XSS via form input | DOM built with `textContent`; inputs length-limited | `commerce-js/rfq-overlay.js` |
+| XSS via form input | DOM built with `textContent`; inputs length-limited | `commerce-js/rfq-custom-section.liquid` |
 | Price visible in page source | No real price synced (placeholder only), then hidden by CSS/JS | sync + `commerce-js/` |
 
 ## About the public key in the browser
