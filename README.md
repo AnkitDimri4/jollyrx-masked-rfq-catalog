@@ -74,6 +74,7 @@ deluge/
 commerce-js/
   rfq-custom-section.liquid     Storefront kit: catalog mode, pharma home page, filter labels, RFQ overlay
 docs/
+  AI_USAGE.md                   How AI was used, what I checked, and the recording script
   creator-schema.md             Creator forms, fields, link names, reports
   rfq-form-schema.md            Fields the RFQ API reads and writes
   setup-creator-and-sync.md     Step-by-step: Creator app, Commerce fields, OAuth connection
@@ -83,6 +84,10 @@ samples/
   dummy_plants.csv              Fictional plants for testing (no real data)
 SECURITY.md                     Data-handling and secrets policy
 ```
+
+## AI usage
+
+How AI was used in this build, where it got things wrong, and what I decided and checked myself: [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
 ## Setup (about 1 hour)
 
