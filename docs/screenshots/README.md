@@ -1,1 +1,1 @@
-Add storefront and Creator screenshots here (dummy data only).
+Screenshots of the live build. All plant data is fictional.

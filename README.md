@@ -4,11 +4,37 @@ A B2B pharma CDMO catalog where buyers can browse manufacturing capacity and req
 
 Real plant data lives only in a private Zoho Creator vault. Each plant gets an anonymised **Node ID** (for example `NODE-BD-01`). Only four masked facts are published to the Zoho Commerce storefront, and every quote request is logged back in Creator against that Node ID.
 
-| | |
+| Live links | |
 |---|---|
-| **Live storefront** | _added on publish_ |
-| **Demo video (3 min)** | _added after recording_ |
+| **Live storefront** | [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in) |
+| **Demo video (3 min)** | [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4) |
+| **AI usage write-up** | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
 | **Stack** | Zoho Creator · Deluge · Zoho Commerce · Commerce REST API · Creator Custom API · vanilla JS/CSS |
+
+### Screenshots
+
+| Storefront home | Catalog with filters |
+|---|---|
+| ![Home](docs/screenshots/01-home.jpg) | ![Catalog](docs/screenshots/02-catalog.jpg) |
+| **Node page (no price, no cart)** | **Quote request overlay** |
+| ![Product](docs/screenshots/03-product.jpg) | ![Quote form](docs/screenshots/04-quote-form.jpg) |
+| **Creator vault (private, fictional data)** | **RFQs logged by Node ID** |
+| ![Vault](docs/screenshots/05-creator-vault.jpg) | ![RFQs](docs/screenshots/06-creator-rfqs.jpg) |
+
+## Requirements checklist
+
+| Brief requirement | Status | Where it is built |
+|---|:-:|---|
+| Private Zoho Creator vault for real plant data | ✅ | Creator app *JollyRx Vault*, schema in [docs/creator-schema.md](docs/creator-schema.md) |
+| Deluge generates anonymised Node IDs | ✅ | [deluge/02_generate_node_id.dg](deluge/02_generate_node_id.dg) |
+| Only masked fields sync to Zoho Commerce | ✅ | [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg) (allow-list) |
+| Faceted filters: dosage form, certification, MOQ | ✅ | Commerce Item Filters on tags, labels in [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) |
+| Hide price and Add to Cart | ✅ | [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) |
+| RFQ overlay: name, email, quantity | ✅ | [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) |
+| RFQ logged in Creator by Node ID | ✅ | [deluge/04_submit_rfq_custom_api.dg](deluge/04_submit_rfq_custom_api.dg) |
+| Live storefront URL | ✅ | [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in) |
+| 3-minute screen recording | ✅ | [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4) |
+| AI usage write-up | ✅ | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
 
 ---
 
@@ -41,8 +67,13 @@ flowchart LR
 
 ### Data flow
 
+**A. Adding a plant**
+
 1. **Add a plant** in Creator. A Deluge workflow assigns the next Node ID in its cluster (`NODE-BD-01`, `NODE-BD-02`, `NODE-GJ-01` …) before the record saves.
 2. **Sync**. On save, `pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
+
+**B. A buyer sending a quote**
+
 3. **Browse**. Buyers filter by dosage form, certification and MOQ band. Price, quantity, Add to Cart, Buy Now and the cart icon are removed.
 4. **Request a quote**. The overlay sends name, email, target quantity and the Node ID to a Creator Custom API (a GET in `no-cors` mode, because the API sends no CORS headers to the store domain).
 5. **Log**. The API validates input, finds the node only if it is live on Commerce (`Sync_Status = Synced`), rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only ok or an error code. Nothing from the vault is ever returned.
@@ -67,6 +98,8 @@ flowchart LR
 ## Repository layout
 
 ```
+creator/
+  JollyRx_Vault.ds              Creator app definition (import failed on the free plan; app was built by hand)
 deluge/
   02_generate_node_id.dg        Node ID workflow (Plant_Vault, on validate) + on-success hooks
   03_push_to_commerce.dg        Masked sync to Commerce (create / update / resync all)
@@ -79,7 +112,8 @@ docs/
   rfq-form-schema.md            Fields the RFQ API reads and writes
   setup-creator-and-sync.md     Step-by-step: Creator app, Commerce fields, OAuth connection
   setup-rfq-overlay.md          Step-by-step: Custom API, theme sections, what was verified
-  screenshots/                  Storefront and Creator screenshots (dummy data only)
+  screenshots/                  Storefront and Creator screenshots (fictional data only)
+  video/                        3-minute demo video
 samples/
   dummy_plants.csv              Fictional plants for testing (no real data)
 SECURITY.md                     Data-handling and secrets policy
@@ -101,20 +135,39 @@ How AI was used in this build, where it got things wrong, and what I decided and
 
 Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (theme selectors, menu paths). The data centre is fixed to India (zoho.in). Each one has a check described next to it.
 
-## Security highlights
+## Security and masking
 
-* **Allow-list sync.** The sync function never reads plant name, address, licence or SMF.
-* **No secrets in code.** Commerce calls use a named Creator Connection (OAuth). CONFIG blocks hold placeholders only.
-* **Insert-only public endpoint.** The RFQ Custom API can create an RFQ row and nothing else. It returns `ok`, an error code or a reference, never vault data.
+* **Allow-list sync.** `pushNodeToCommerce` builds the Commerce payload from four named fields only (Node ID, dosage form, certification, MOQ). It never reads plant name, address, licence or Site Master File, so a new vault field can't leak by accident.
+* **Masking is server-side.** Hiding price and cart in CSS/JS is presentation only. The real protection is that vault fields never leave Creator, and no real price is synced.
+* **Public key scope.** The Creator Custom API public key is visible in the storefront JS by design. It can call only `submit_rfq`, which can insert one RFQ row and nothing else. It returns `ok` or an error code, never vault data. The real key lives only in the Zoho theme; git holds the placeholder `PASTE_PUBLIC_KEY_HERE`.
+* **No secrets in code.** Commerce calls use a named Creator OAuth Connection (`zoho_commerce`). CONFIG blocks hold placeholders only.
+* **Duplicate checks.** The Node ID workflow rejects a duplicate Node ID and a duplicate drug licence number before the record saves.
 * **No enumeration.** Unknown and unpublished Node IDs get the same generic error.
 * **Abuse controls.** Server-side validation, a honeypot field, and 5 RFQs per email per hour.
 * **XSS-safe UI.** The overlay builds DOM with `textContent`, never `innerHTML` with user input.
-* **Price defence in depth.** No real price is synced, plus CSS and JS hide price and cart.
 
 Full policy: [SECURITY.md](SECURITY.md).
 
+## Design decisions and trade-offs
+
+* **Two systems joined only by a Node ID.** Creator is the system of record; Commerce is a disposable public projection. Re-syncing all nodes rebuilds the catalog from the vault.
+* **`no-cors` RFQ call.** Creator Custom APIs send no CORS headers for the store domain, so the overlay posts in `no-cors` mode. The row is always logged, but the browser cannot read the reply, so the buyer sees a plain thank-you instead of a reference number.
+* **GET instead of POST.** A multipart POST to the Custom API returned Zoho error 2930; GET with query parameters works reliably on the free plan.
+* **Tag-based filters.** Commerce Item Filters work on tags, so each node carries tags for dosage form, certification and MOQ band. Every tag value must be ticked in each filter, then the theme republished.
+* **Collection rule "Title starts with NODE-".** The default `Price > 0` rule hid every node, because nodes carry no price.
+* **One theme section, two copies.** The storefront kit is a single custom section; the Collection template needs its own copy, so both must be updated together.
+* **India data centre (zoho.in).** Creator-to-Commerce OAuth only works within one data centre.
+
+## Limitations and next steps
+
+* The buyer gets no reference number because of `no-cors`. Next step: a small proxy (for example a Zoho Catalyst function) that adds CORS headers and returns the reference.
+* Deleting a plant in Creator does not yet unpublish its Commerce product; add an on-delete workflow.
+* Rate limiting is per email only; add per-IP limits behind a proxy.
+* Creator runs on a free trial and the store on the demo domain. Production would need a paid Creator plan and a custom domain.
+* RFQs land in Creator only; next steps are an email alert to the sourcing team and an NDA workflow that reveals the plant after signing.
+
 ## Deliverables
 
-- [ ] Live Zoho Commerce storefront preview URL
-- [ ] 3-minute screen recording: Creator app, Commerce customisation, Deluge/API/JS code
-- [ ] Write-up of how AI tools were used
+- [x] Live Zoho Commerce storefront: [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in)
+- [x] 3-minute screen recording: [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4)
+- [x] Write-up of how AI tools were used: [docs/AI_USAGE.md](docs/AI_USAGE.md)
