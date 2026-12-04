@@ -33,12 +33,16 @@ Commerce product page (NODE-BD-01, no price, no cart)
 ## Step 2. Commerce catalog settings
 
 - **Item Filters** (Online Store → Item Filters): three filters of type **Tags** (Dosage Form, Certification, Minimum Order). They are assigned to the **All Products** collection automatically.
+  - Each filter only shows the tag values ticked in its **Tags** field, so tick every value: 7 dosage forms, 5 certifications (WHO-GMP, Schedule M (Revised), EU-GMP, USFDA, PIC/S) and 3 MOQ bands (10K–50K, 50K–1L, 1L+).
+  - The storefront keeps showing the old filter options until the theme is published again, so publish after any filter change.
 - **All Products collection** (Items → Collections): the default rule was `Price > 0`, which hid every node (price is 0). Change it to `Title starts with NODE-`. This also keeps the theme's sample products out of the catalog.
 - No setting hides prices in this theme, so catalog mode is done by the section below.
 
 ## Step 3. Theme sections
 
 Theme editor → Insert Section (arrow) → **Add Custom Section**. Paste the liquid file and set `CONFIG.endpoint` (owner name) and `CONFIG.publicKey` before saving.
+
+Paste the file as it is. If you patch the code with a script, don't use JavaScript's `String.replace` with the code as the replacement: `$$` in a replacement string becomes `$`, which turns the `$$()` helper calls into `$()` and breaks the home page and overlay. This happened once on 4 Dec.
 
 The `{% schema %}` block must have `available_in.templates` with at least one page, otherwise the editor rejects it with "Invalid section schema". Custom sections are not offered in the Footer group, so add the section to each template that needs it:
 
