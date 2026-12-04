@@ -38,7 +38,7 @@ Permissions: only the admin/internal role gets this form and its report. No port
 | 7 | Source Page | `Source_Page` | URL | No | Storefront product page URL. |
 | 8 | Status | `Status` | Dropdown | No | New, Contacted, Quoted, Closed. Default New. |
 
-How RFQs reach this form (Commerce overlay JS → Creator) is for the storefront thread. Two options: Creator form published as a public link and posted to, or a Creator Custom API / REST API `POST` with an API key. [GUESS] Custom API is cleaner because it hides the form.
+RFQs reach this form through the Creator Custom API in `deluge/04_submit_rfq_custom_api.dg`, which sets `Plant` and `Dosage_Form` itself. The form is never published, so buyers cannot see or open it.
 
 ## Reports
 - `All_Plants` (internal): all fields.

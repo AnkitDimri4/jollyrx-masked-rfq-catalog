@@ -37,7 +37,7 @@ flowchart LR
 
   SYNC -- "REST API via OAuth connection<br/>4 masked fields only" --> PROD
   OVL -- "POST multipart/form-data<br/>public key, insert-only" --> API
-  API -- "{ ok, reference: RFQ-1001 }" --> OVL
+  API -- "{ ok, reference: RFQ-xxxxxx }" --> OVL
 ```
 
 ### Data flow
@@ -46,7 +46,7 @@ flowchart LR
 2. **Sync**. On save, `sync.pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
 3. **Browse**. Buyers filter by dosage form, certification and MOQ band. Price, quantity, Add to Cart, Buy Now and the cart icon are removed.
 4. **Request a quote**. The overlay posts name, email, target quantity and the Node ID to a Creator Custom API.
-5. **Log**. The API validates input, finds the published node, rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only a reference number.
+5. **Log**. The API validates input, finds the node only if it is live on Commerce (`Sync_Status = Synced`), rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only a reference number.
 
 ### What is public and what is not
 
