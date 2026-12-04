@@ -300,10 +300,10 @@ application "JollyRx Vault"
 				section Vault
 				{
 					displayname = "Vault"
-					icon = "objects-lock"
+					icon = "tech-desktop"
 					form  Plant_Vault
 					{
-						icon = "objects-lock"
+						icon = "tech-desktop"
 					}
 					report All_Plants
 					{
@@ -311,16 +311,16 @@ application "JollyRx Vault"
 					}
 					report Masked_Nodes
 					{
-						icon = "ui-1-eye-17"
+						icon = "design-todo"
 					}
 				}
 				section RFQs
 				{
 					displayname = "RFQs"
-					icon = "ui-1-email-85"
+					icon = "tech-desktop"
 					form  RFQ_Requests
 					{
-						icon = "ui-1-email-85"
+						icon = "tech-desktop"
 					}
 					report All_RFQs
 					{
