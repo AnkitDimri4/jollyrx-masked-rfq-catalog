@@ -224,16 +224,18 @@
       return;
     }
 
-    // multipart/form-data keeps this a "simple" CORS request (no preflight)
-    var body = new FormData();
-    Object.keys(data).forEach(function (k) { body.append(k, data[k]); });
+    // A GET with query parameters is a "simple" CORS request (no preflight).
+    // Creator's Custom API rejected multipart POSTs from the browser with a generic
+    // error (code 2930) during setup, while GET worked, so the API is configured as GET.
+    var params = new URLSearchParams(data);
+    params.set('publickey', CONFIG.publicKey);
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
     setMsg('', '');
 
-    var url = CONFIG.endpoint + '?publickey=' + encodeURIComponent(CONFIG.publicKey);
-    var opts = { method: 'POST', body: body, mode: CONFIG.mode === 'no-cors' ? 'no-cors' : 'cors', credentials: 'omit' };
+    var url = CONFIG.endpoint + '?' + params.toString();
+    var opts = { method: 'GET', mode: CONFIG.mode === 'no-cors' ? 'no-cors' : 'cors', credentials: 'omit', cache: 'no-store' };
 
     fetch(url, opts)
       .then(function (res) {

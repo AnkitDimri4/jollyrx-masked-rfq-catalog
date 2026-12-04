@@ -20,15 +20,15 @@ void pushNodeToCommerce(int recId)
 	// ---------- CONFIG: fill these in ----------
 	// Data centre: India (zoho.in). Creator and Commerce must share one data centre.
 	baseUrl = "https://commerce.zoho.in";
-	storeOrgId = "60099095982";
+	storeOrgId = "REPLACE_WITH_STORE_ORG_ID";
 	// Connection link name: zoho_commerce (Deluge needs it as a literal in invokeurl)
 	// Custom field IDs from Commerce > Settings > Items > Fields
 	// (or GET the product after adding one manually; the IDs show in custom_fields).
-	cfDosageForm = "4432083000000034332";
-	cfCertification = "4432083000000034335";
-	cfMoq = "4432083000000034338";
-	cfMoqBand = "4432083000000034341";
-	cfNodeId = "4432083000000034329";
+	cfDosageForm = "REPLACE_CF_ID_DOSAGE_FORM";
+	cfCertification = "REPLACE_CF_ID_CERTIFICATION";
+	cfMoq = "REPLACE_CF_ID_MOQ";
+	cfMoqBand = "REPLACE_CF_ID_MOQ_BAND";
+	cfNodeId = "REPLACE_CF_ID_NODE_ID";
 	// Optional: one Commerce category per dosage form, for category-based browsing.
 	// Leave the map empty to skip. [GUESS] Category is the most reliable storefront facet.
 	categoryByForm = Map();

@@ -2,13 +2,12 @@
  * JollyRx – RFQ intake for the public storefront
  * Zoho Creator > Microservices > Custom API > "+ Create Custom API"
  *   Name / link name : submit_rfq
- *   Method           : POST
+ *   Method           : GET   (POST + multipart returned Zoho error 2930 from the browser; GET works and needs no CORS preflight)
  *   Authentication   : Public Key   (anyone with the key can call it; see SETUP.md for why that's OK here)
  *   User scope       : All
- *   Content type     : multipart/form-data   (lets the browser send a "simple" request with no CORS preflight)
- *   Parameters       : Key and Value -> each form key maps to the argument with the same name below
+ *   Parameters       : query string, each key maps to the argument with the same name below
  *   Response         : Standard
- *   Function         : this one (Application: JollyRx_Vault, Namespace: rfq)
+ *   Function         : this one (Application: JollyRx Vault, Namespace: Default)
  *
  * Schema: Plant_Vault and RFQ_Requests exactly as in docs/creator-schema.md.
  * This function already fills Plant and Dosage_Form, so leave "Workflow 3" in 02_generate_node_id.dg commented out.
@@ -22,7 +21,7 @@
  * GUESS: all arguments are declared as string because form-data arrives as text;
  * if Creator insists on typed args, change target_qty to int and drop toLong().
  */
-map rfq.submit_rfq(string node_id, string buyer_name, string buyer_email, string target_qty, string source_url, string website)
+map submit_rfq(string node_id, string buyer_name, string buyer_email, string target_qty, string source_url, string website)
 {
 	resp = Map();
 
@@ -52,7 +51,9 @@ map rfq.submit_rfq(string node_id, string buyer_name, string buyer_email, string
 	{
 		errors.add("buyer_name");
 	}
-	if(email.length() > 150 || !email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+	// Plain checks instead of a regex: Deluge's matches() rejected valid addresses in testing.
+	atPos = email.indexOf("@");
+	if(email.length() > 150 || atPos < 1 || email.contains(" ") || email.lastIndexOf(".") < atPos + 2 || email.lastIndexOf(".") > email.length() - 3)
 	{
 		errors.add("buyer_email");
 	}

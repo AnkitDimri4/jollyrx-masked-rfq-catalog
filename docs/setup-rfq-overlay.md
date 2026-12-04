@@ -26,10 +26,10 @@ Commerce product page (shows NODE-BD-01, no price, no cart)
 1. Build `Plant_Vault` and `RFQ_Requests` from `docs/creator-schema.md` (the vault thread's schema). The Deluge function uses those link names as they are. Leave "Workflow 3" there commented out: the API already fills `Plant` and `Dosage_Form`.
 2. Microservices → Functions: create namespace `rfq`, function `submit_rfq`, return type `map`, paste the Deluge file. Save to check it compiles.
 3. Microservices → **Custom API** tab → **+ Create Custom API**:
-   - Name `submit_rfq`, method **POST**
+   - Name `submit_rfq`, method **GET** (a multipart POST from the browser returned Zoho error 2930; GET works and avoids a CORS preflight)
    - Authentication **Public Key**, user scope **All**
    - Content type **multipart/form-data**, parameters **Key and Value**
-   - Response **Standard**, function `rfq.submit_rfq`
+   - Response **Standard**, function `submit_rfq` (Default namespace)
 4. Open the API's detail view and copy the endpoint URL and public key.
 5. Test from a terminal before touching Commerce:
    ```
