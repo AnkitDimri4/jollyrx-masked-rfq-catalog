@@ -92,6 +92,7 @@ flowchart LR
 | Factory address | ✅ | ❌ | ❌ |
 | Drug licence no. | ✅ | ❌ | ❌ |
 | Site Master File | ✅ | ❌ | ❌ |
+| Molecule | ✅ (internal + Masked Nodes report) | ❌ (brief: not on storefront) | ❌ |
 | Node ID | ✅ | ✅ | ❌ |
 | Dosage form | ✅ | ✅ | ❌ |
 | Certification | ✅ | ✅ | ❌ |

@@ -1,10 +1,10 @@
-Plant_Name,Factory_Address,Drug_License_No,Cluster_Code,Dosage_Form,Certification,MOQ,MOQ_Unit
-Himgiri Formulations Pvt Ltd (Unit II),"Plot 41, EPIP Phase I, Jharmajri, Baddi, Distt. Solan, Himachal Pradesh 174103",HP/MFG/2019/4471,BD,Tablet,WHO-GMP;Schedule M (Revised),200000,Units
-Shivalik Capsule Works,"Village Bhatoli Kalan, Nalagarh Road, Baddi, Distt. Solan, Himachal Pradesh 174101",HP/MFG/2021/5182,BD,Capsule,WHO-GMP;Schedule M (Revised);EU-GMP,150000,Units
-Sabarmati Parenterals Ltd,"Survey No. 214, Changodar Industrial Estate, Sarkhej-Bavla Highway, Ahmedabad, Gujarat 382213",GJ/AHM/2018/3307,GJ,Injectable,WHO-GMP;EU-GMP;PIC/S,25000,Vials
-Narmada Liquids & Syrups,"Plot 18/2, GIDC Phase II, Vatva, Ahmedabad, Gujarat 382445",GJ/AHM/2020/3912,GJ,Oral Liquid,Schedule M (Revised),30000,Bottles
-Kanchenjunga Lifesciences,"NH-10, Majhitar, Rangpo, East Sikkim, Sikkim 737136",SK/MFG/2017/0219,SK,Tablet,WHO-GMP;USFDA,500000,Strips
-Deccan Softgel Technologies,"Plot 27, IDA Pashamylaram, Patancheru Mandal, Sangareddy, Telangana 502307",TS/SRD/2019/6640,TS,Softgel,WHO-GMP;USFDA;EU-GMP,100000,Units
-Godavari Dermacare Pvt Ltd,"Plot 112, Genome Valley Road, Jeedimetla Industrial Area, Hyderabad, Telangana 500055",TS/HYD/2022/7023,TS,Ointment/Cream,Schedule M (Revised);WHO-GMP,50000,Units
-Konkan Health Sachets,"Plot C-56, MIDC Tarapur, Boisar, Distt. Palghar, Maharashtra 401506",MH/THN/2021/8815,MH,Powder/Sachet,WHO-GMP,75000,Units
-Doon Valley Pharma Industries,"Plot 9, Sector 6A, IIE SIDCUL, Haridwar, Uttarakhand 249403",UK/HDW/2020/2754,UK,Capsule,WHO-GMP;Schedule M (Revised),120000,Units
+Plant_Name,Factory_Address,Drug_License_No,Cluster_Code,Molecule,Dosage_Form,Certification,MOQ,MOQ_Unit
+Himgiri Formulations Pvt Ltd (Unit II),"Plot 41, EPIP Phase I, Jharmajri, Baddi, Distt. Solan, Himachal Pradesh 174103",HP/MFG/2019/4471,BD,Metformin HCl 500 mg,Tablet,WHO-GMP;Schedule M (Revised),200000,Units
+Shivalik Capsule Works,"Village Bhatoli Kalan, Nalagarh Road, Baddi, Distt. Solan, Himachal Pradesh 174101",HP/MFG/2021/5182,BD,Omeprazole 20 mg,Capsule,WHO-GMP;Schedule M (Revised);EU-GMP,150000,Units
+Sabarmati Parenterals Ltd,"Survey No. 214, Changodar Industrial Estate, Sarkhej-Bavla Highway, Ahmedabad, Gujarat 382213",GJ/AHM/2018/3307,GJ,Ceftriaxone 1 g,Injectable,WHO-GMP;EU-GMP;PIC/S,25000,Vials
+Narmada Liquids & Syrups,"Plot 18/2, GIDC Phase II, Vatva, Ahmedabad, Gujarat 382445",GJ/AHM/2020/3912,GJ,Paracetamol 250 mg/5 mL,Oral Liquid,Schedule M (Revised),30000,Bottles
+Kanchenjunga Lifesciences,"NH-10, Majhitar, Rangpo, East Sikkim, Sikkim 737136",SK/MFG/2017/0219,SK,Atorvastatin 10 mg,Tablet,WHO-GMP;USFDA,500000,Strips
+Deccan Softgel Technologies,"Plot 27, IDA Pashamylaram, Patancheru Mandal, Sangareddy, Telangana 502307",TS/SRD/2019/6640,TS,Vitamin D3 60000 IU,Softgel,WHO-GMP;USFDA;EU-GMP,100000,Units
+Godavari Dermacare Pvt Ltd,"Plot 112, Genome Valley Road, Jeedimetla Industrial Area, Hyderabad, Telangana 500055",TS/HYD/2022/7023,TS,Clotrimazole 1% w/w,Ointment/Cream,Schedule M (Revised);WHO-GMP,50000,Units
+Konkan Health Sachets,"Plot C-56, MIDC Tarapur, Boisar, Distt. Palghar, Maharashtra 401506",MH/THN/2021/8815,MH,Oral Rehydration Salts (WHO),Powder/Sachet,WHO-GMP,75000,Units
+Doon Valley Pharma Industries,"Plot 9, Sector 6A, IIE SIDCUL, Haridwar, Uttarakhand 249403",UK/HDW/2020/2754,UK,Amoxicillin 500 mg,Capsule,WHO-GMP;Schedule M (Revised),120000,Units

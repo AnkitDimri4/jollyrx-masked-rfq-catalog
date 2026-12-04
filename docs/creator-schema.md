@@ -13,6 +13,7 @@ App name: `JollyRx_Vault` (link name `jollyrx-vault`). Field link names below ar
 | 3 | Drug License No. | `Drug_License_No` | Single Line | Yes | Never synced. Add a field-level "Unique" check. |
 | 4 | Site Master File | `Site_Master_File` | File Upload | Yes | PDF. Never synced. |
 | 5 | Cluster Code | `Cluster_Code` | Dropdown | Yes | Choices: `BD` (Baddi, HP), `GJ` (Gujarat), `SK` (Sikkim), `MH` (Maharashtra), `TS` (Telangana), `UK` (Uttarakhand). [GUESS] The brief's `NODE-BD-01` reads like Baddi (a cluster), not a state, so I used cluster codes. Add more as needed. |
+| 5a | Molecule | `Molecule` | Single Line | Yes | Public spec, e.g. Metformin HCl 500 mg. Shown in Creator reports (All Plant Vaults, Masked Nodes). Not synced: the brief limits Commerce to Node ID, dosage form, certification and MOQ. |
 | 6 | Dosage Form | `Dosage_Form` | Dropdown | Yes | Tablet, Capsule, Oral Liquid, Injectable, Ointment/Cream, Softgel, Powder/Sachet. Synced. |
 | 7 | Certification | `Certification` | Multi Select | Yes | WHO-GMP, Schedule M (Revised), EU-GMP, USFDA, PIC/S. Synced. |
 | 8 | MOQ (units) | `MOQ` | Number | Yes | Synced. |
