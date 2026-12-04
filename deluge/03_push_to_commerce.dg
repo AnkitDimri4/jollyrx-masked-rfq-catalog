@@ -1,7 +1,7 @@
 // ============================================================
-// Function: sync.pushNodeToCommerce
-// Where:  Creator > Microservices > Functions > + New Function
-//         Namespace: sync | Name: pushNodeToCommerce
+// Function: pushNodeToCommerce
+// Where:  Creator app builder > Workflow > Functions > New Function
+//         Namespace: Default | Name: pushNodeToCommerce
 //         Return type: void | Argument: recId (bigint)
 // Called from Plant_Vault On Success (see 02_generate_node_id.dg).
 //
@@ -15,20 +15,20 @@
 //   Header: X-com-zoho-store-organizationid: <store org id>
 //   Custom fields go per variant: custom_fields: [{customfield_id, value}]
 // ============================================================
-void sync.pushNodeToCommerce(int recId)
+void pushNodeToCommerce(int recId)
 {
 	// ---------- CONFIG: fill these in ----------
 	// Data centre: India (zoho.in). Creator and Commerce must share one data centre.
 	baseUrl = "https://commerce.zoho.in";
-	storeOrgId = "REPLACE_WITH_STORE_ORG_ID";
-	connName = "zoho_commerce";
+	storeOrgId = "60099095982";
+	// Connection link name: zoho_commerce (Deluge needs it as a literal in invokeurl)
 	// Custom field IDs from Commerce > Settings > Items > Fields
 	// (or GET the product after adding one manually; the IDs show in custom_fields).
-	cfDosageForm = "REPLACE_CF_ID_DOSAGE_FORM";
-	cfCertification = "REPLACE_CF_ID_CERTIFICATION";
-	cfMoq = "REPLACE_CF_ID_MOQ";
-	cfMoqBand = "REPLACE_CF_ID_MOQ_BAND";
-	cfNodeId = "REPLACE_CF_ID_NODE_ID";
+	cfDosageForm = "4432083000000034332";
+	cfCertification = "4432083000000034335";
+	cfMoq = "4432083000000034338";
+	cfMoqBand = "4432083000000034341";
+	cfNodeId = "4432083000000034329";
 	// Optional: one Commerce category per dosage form, for category-based browsing.
 	// Leave the map empty to skip. [GUESS] Category is the most reliable storefront facet.
 	categoryByForm = Map();
@@ -128,7 +128,7 @@ void sync.pushNodeToCommerce(int recId)
 				type :POST
 				parameters:body.toString()
 				headers:headers
-				connection:connName
+				connection:"zoho_commerce"
 			];
 		}
 		else
@@ -141,7 +141,7 @@ void sync.pushNodeToCommerce(int recId)
 				url :baseUrl + "/store/api/v1/products/" + productId
 				type :GET
 				headers:headers
-				connection:connName
+				connection:"zoho_commerce"
 			];
 			oldVariants = existing.get("product").get("variants");
 			if(oldVariants != null && oldVariants.size() > 0)
@@ -158,7 +158,7 @@ void sync.pushNodeToCommerce(int recId)
 				type :PUT
 				parameters:body.toString()
 				headers:headers
-				connection:connName
+				connection:"zoho_commerce"
 			];
 		}
 		code = resp.get("code");
@@ -174,7 +174,12 @@ void sync.pushNodeToCommerce(int recId)
 		{
 			rec.Sync_Status = "Failed";
 		}
-		rec.Sync_Log = zoho.currenttime.toString() + " | " + resp.toString().subString(0,min(resp.toString().length(),2000));
+		logText = resp.toString();
+		if(logText.length() > 2000)
+		{
+			logText = logText.subString(0,2000);
+		}
+		rec.Sync_Log = zoho.currenttime.toString() + " | " + logText;
 	}
 	catch (e)
 	{
@@ -185,14 +190,14 @@ void sync.pushNodeToCommerce(int recId)
 
 
 // ============================================================
-// Function: sync.resyncAll  (optional, for demo / bulk fix)
+// Function: resyncAll  (optional, for demo / bulk fix)
 // Return type: void | No arguments
 // Run from the function editor ("Execute") or a scheduled workflow.
 // ============================================================
-void sync.resyncAll()
+void resyncAll()
 {
 	for each  r in Plant_Vault[Node_ID != ""]
 	{
-		thisapp.sync.pushNodeToCommerce(r.ID);
+		thisapp.pushNodeToCommerce(r.ID);
 	}
 }

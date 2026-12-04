@@ -70,7 +70,7 @@ input.Sync_Status = "Pending";
 // ============================================================
 
 // --- paste this as the On Success script ---
-// thisapp.sync.pushNodeToCommerce(input.ID);
+// thisapp.pushNodeToCommerce(input.ID);
 
 
 // ============================================================

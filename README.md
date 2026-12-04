@@ -19,7 +19,7 @@ flowchart LR
   subgraph Creator["Zoho Creator — private vault"]
     PV["Plant_Vault<br/>plant name · address · drug licence · SMF<br/>+ Node ID, dosage form, certification, MOQ"]
     NID["Deluge: generate Node ID<br/>(on validate)"]
-    SYNC["Deluge: sync.pushNodeToCommerce<br/>(on success, allow-list only)"]
+    SYNC["Deluge: pushNodeToCommerce<br/>(on success, allow-list only)"]
     API["Custom API: submit_rfq<br/>validate · honeypot · rate limit"]
     RFQ["RFQ_Requests<br/>lookup → Plant_Vault"]
     NID --> PV
@@ -43,7 +43,7 @@ flowchart LR
 ### Data flow
 
 1. **Add a plant** in Creator. A Deluge workflow assigns the next Node ID in its cluster (`NODE-BD-01`, `NODE-BD-02`, `NODE-GJ-01` …) before the record saves.
-2. **Sync**. On save, `sync.pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
+2. **Sync**. On save, `pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
 3. **Browse**. Buyers filter by dosage form, certification and MOQ band. Price, quantity, Add to Cart, Buy Now and the cart icon are removed.
 4. **Request a quote**. The overlay posts name, email, target quantity and the Node ID to a Creator Custom API.
 5. **Log**. The API validates input, finds the node only if it is live on Commerce (`Sync_Status = Synced`), rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only a reference number.

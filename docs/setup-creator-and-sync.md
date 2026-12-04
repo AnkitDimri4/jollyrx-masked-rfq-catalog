@@ -3,7 +3,7 @@
 Files in this folder:
 - `docs/creator-schema.md` – forms, fields, reports
 - `deluge/02_generate_node_id.dg` – Node ID workflow + On Success hooks
-- `deluge/03_push_to_commerce.dg` – `sync.pushNodeToCommerce` and `sync.resyncAll`
+- `deluge/03_push_to_commerce.dg` – `pushNodeToCommerce` and `resyncAll`
 
 Items marked **[GUESS]** in the files are assumptions to check in your account.
 
@@ -34,10 +34,10 @@ Items marked **[GUESS]** in the files are assumptions to check in your account.
 5. Connect and authorize with the account that owns the store.
 
 ## 4. Deluge
-1. Microservices > Functions > New Function: namespace `sync`, paste both functions from `deluge/03_push_to_commerce.dg`, fill CONFIG, save.
+1. Microservices > Functions > New Function: namespace Default, paste both functions from `deluge/03_push_to_commerce.dg`, fill CONFIG, save.
 2. Workflow > Form Workflows:
    - `Plant_Vault`, Created, **Validations on form submission** → paste Workflow 1 from `deluge/02_generate_node_id.dg`.
-   - `Plant_Vault`, Created or Edited, **Successful form submission** → `thisapp.sync.pushNodeToCommerce(input.ID);`
+   - `Plant_Vault`, Created or Edited, **Successful form submission** → `thisapp.pushNodeToCommerce(input.ID);`
    - `RFQ_Requests`, Created, **Successful form submission** → Workflow 3 block (uncomment).
 3. Test: add a plant with cluster `BD`. Expect `NODE-BD-01`, `Sync_Status = Synced`, and a product named `NODE-BD-01 | Tablet CDMO Node` in Commerce. Add a second BD plant → `NODE-BD-02`; a GJ plant → `NODE-GJ-01`.
 4. If Sync fails, read `Sync_Log` (it stores the API response). Common causes: wrong data center domain, wrong org ID, missing scope, or a `customfield_id` typo.
