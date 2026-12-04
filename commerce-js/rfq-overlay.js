@@ -11,7 +11,7 @@
   'use strict';
 
   var CONFIG = {
-    // GUESS: India data centre. Use https://www.zohoapis.com/... for a US account.
+    // India data centre (zoho.in), same as the Creator app.
     endpoint: 'https://www.zohoapis.in/creator/custom/OWNER_NAME/submit_rfq',
     publicKey: 'PASTE_PUBLIC_KEY_HERE',
 

@@ -13,7 +13,7 @@
  * Schema: Plant_Vault and RFQ_Requests exactly as in docs/creator-schema.md.
  * This function already fills Plant and Dosage_Form, so leave "Workflow 3" in 02_generate_node_id.dg commented out.
  *
- * Endpoint (India DC, GUESS: use zohoapis.com if your account is on the US DC):
+ * Endpoint (India data centre, zoho.in):
  *   https://www.zohoapis.in/creator/custom/<owner_name>/submit_rfq?publickey=<PUBLIC_KEY>
  *
  * The function never returns anything from the vault. The only thing a caller learns is

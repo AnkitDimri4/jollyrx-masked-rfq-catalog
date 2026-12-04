@@ -13,7 +13,7 @@ Items marked **[GUESS]** in the files are assumptions to check in your account.
 3. Hide `Node_Seq`, `Node_ID`, `Commerce_Product_ID`, `Sync_Status`, `Sync_Log` on the add form (they're set by script).
 
 ## 2. Commerce store prep (≈15 min)
-1. In Zoho Commerce, create the store if not done. Use the same Zoho account (same data center, .in or .com).
+1. In Zoho Commerce, create the store if not done. Use the same Zoho account on the India data center (zoho.in).
 2. Settings > Items > Fields > **+ New Field**, create 5 product custom fields (Text Box unless noted):
    `Node ID`, `Dosage Form` (Dropdown with the same choices as Creator), `Certification`, `MOQ` (Number), `MOQ Band` (Dropdown: Under 10K, 10K - 50K, 50K - 1L, 1L+). Turn on "show in store" for each.
 3. Get each field's `customfield_id`: easiest is to create one test product by hand, fill the fields, then GET `/store/api/v1/products/{id}` and read `custom_fields[].customfield_id`. Paste them into the CONFIG block of `deluge/03_push_to_commerce.dg`.

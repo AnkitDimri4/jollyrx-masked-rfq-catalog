@@ -97,7 +97,7 @@ SECURITY.md                     Data-handling and secrets policy
 6. **Storefront**: paste [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) as a custom section on the product template, set `endpoint` and `publicKey` in its CONFIG, publish.
 7. **Test data**: enter the rows from [samples/dummy_plants.csv](samples/dummy_plants.csv).
 
-Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (data centre, theme selectors, menu paths). Each one has a check described next to it.
+Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (theme selectors, menu paths). The data centre is fixed to India (zoho.in). Each one has a check described next to it.
 
 ## Security highlights
 

@@ -18,7 +18,7 @@
 void sync.pushNodeToCommerce(int recId)
 {
 	// ---------- CONFIG: fill these in ----------
-	// [GUESS] Indian accounts live on zoho.in. Use .com if your login URL is zoho.com.
+	// Data centre: India (zoho.in). Creator and Commerce must share one data centre.
 	baseUrl = "https://commerce.zoho.in";
 	storeOrgId = "REPLACE_WITH_STORE_ORG_ID";
 	connName = "zoho_commerce";

@@ -39,7 +39,7 @@ Commerce product page (shows NODE-BD-01, no price, no cart)
    ```
    Use a Node ID whose `Sync_Status` is `Synced`. A new row should appear in the `RFQ_Requests` report, linked to that plant.
 
-**Still unconfirmed:** the data centre domain. Use `zohoapis.in` if your Zoho URL ends in `.in`, `zohoapis.com` for `.com` (same one the Commerce sync uses).
+**Data centre:** India. All endpoints use `zohoapis.in` / `zoho.in`, the same as the Commerce sync.
 **GUESS:** how Creator passes form-data keys into function arguments. If the curl call returns an argument error, switch the content type to `application/json` with "Entire JSON", change the function to take one `string payload` argument, parse it with `payload.toMap()`, and in the JS send `JSON.stringify(data)` instead of `FormData`.
 
 ## Step 2. Commerce
