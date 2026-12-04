@@ -1,0 +1,82 @@
+// ============================================================
+// Workflow 1: Generate anonymized Node ID
+// Where:  Creator > Workflow > Form Workflows > + Create
+//         Form: Plant_Vault | Run when: Record is "Created"
+//         Event: "Validations on form submission" (runs BEFORE save)
+// Output: Node_ID like NODE-BD-01, NODE-GJ-02 (cluster code + running
+//         counter per cluster, zero-padded to 2 digits, grows to 3+).
+// [GUESS] Assigning input fields in On Validate saves them. This is how
+//         Creator 6 behaves; if your build doesn't save it, move this
+//         block to "Successful form submission" (On Success) unchanged.
+// ============================================================
+
+cluster = ifnull(input.Cluster_Code, "").trim().toUpperCase();
+if(cluster.length() != 2)
+{
+	alert "Pick a valid two-letter cluster code (e.g. BD, GJ).";
+	cancel submit;
+}
+
+// Next number = highest Node_Seq used so far in this cluster + 1.
+// Using max (not count) keeps IDs unique even after deletions.
+lastSeq = Plant_Vault[Cluster_Code == cluster].maximum(Node_Seq);
+nextSeq = ifnull(lastSeq, 0) + 1;
+
+seqText = nextSeq.toString();
+if(seqText.length() < 2)
+{
+	seqText = "0" + seqText;
+}
+
+nodeId = "NODE-" + cluster + "-" + seqText;
+
+// Safety net: never issue a duplicate (e.g. two submits at the same second).
+// Deluge has no while loop, so this is a bounded retry.
+for each  attempt in {1,2,3,4,5,6,7,8,9,10}
+{
+	if(Plant_Vault[Node_ID == nodeId].count() == 0)
+	{
+		break;
+	}
+	nextSeq = nextSeq + 1;
+	seqText = nextSeq.toString();
+	if(seqText.length() < 2)
+	{
+		seqText = "0" + seqText;
+	}
+	nodeId = "NODE-" + cluster + "-" + seqText;
+}
+
+input.Node_Seq = nextSeq;
+input.Node_ID = nodeId;
+input.Sync_Status = "Pending";
+
+
+// ============================================================
+// Workflow 2: Push to Commerce after save
+// Where:  Form: Plant_Vault | Run when: Record "Created or Edited"
+//         Event: "Successful form submission" (On Success)
+// Calls the function in 03_push_to_commerce.dg.
+// ============================================================
+
+// --- paste this as the On Success script ---
+// thisapp.sync.pushNodeToCommerce(input.ID);
+
+
+// ============================================================
+// Workflow 3: Link RFQ to its plant
+// Where:  Form: RFQ_Requests | Run when: Record "Created"
+//         Event: "Successful form submission"
+// ============================================================
+
+// --- paste this as the On Success script of RFQ_Requests ---
+// node = Plant_Vault[Node_ID == input.Node_ID.trim().toUpperCase()];
+// if(node.count() > 0)
+// {
+//     input.Plant = node.ID;
+//     input.Dosage_Form = node.Dosage_Form;
+// }
+// else
+// {
+//     input.Status = "New";   // unknown Node ID: keep it, flag in report
+// }

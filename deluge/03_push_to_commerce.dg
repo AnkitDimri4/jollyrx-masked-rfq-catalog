@@ -1,0 +1,198 @@
+// ============================================================
+// Function: sync.pushNodeToCommerce
+// Where:  Creator > Microservices > Functions > + New Function
+//         Namespace: sync | Name: pushNodeToCommerce
+//         Return type: void | Argument: recId (bigint)
+// Called from Plant_Vault On Success (see 02_generate_node_id.dg).
+//
+// Sends ONLY masked fields to Zoho Commerce:
+//   Node ID, Dosage Form, Certification, MOQ (+ MOQ band for filtering)
+// Never sends: Plant_Name, Factory_Address, Drug_License_No, Site_Master_File.
+//
+// API (checked against zoho.com/commerce/api, Dec 2026):
+//   Create: POST {base}/store/api/v1/products            scope ZohoCommerce.items.CREATE
+//   Update: PUT  {base}/store/api/v1/products/{id}       scope ZohoCommerce.items.UPDATE
+//   Header: X-com-zoho-store-organizationid: <store org id>
+//   Custom fields go per variant: custom_fields: [{customfield_id, value}]
+// ============================================================
+void sync.pushNodeToCommerce(int recId)
+{
+	// ---------- CONFIG: fill these in ----------
+	// [GUESS] Indian accounts live on zoho.in. Use .com if your login URL is zoho.com.
+	baseUrl = "https://commerce.zoho.in";
+	storeOrgId = "REPLACE_WITH_STORE_ORG_ID";
+	connName = "zoho_commerce";
+	// Custom field IDs from Commerce > Settings > Items > Fields
+	// (or GET the product after adding one manually; the IDs show in custom_fields).
+	cfDosageForm = "REPLACE_CF_ID_DOSAGE_FORM";
+	cfCertification = "REPLACE_CF_ID_CERTIFICATION";
+	cfMoq = "REPLACE_CF_ID_MOQ";
+	cfMoqBand = "REPLACE_CF_ID_MOQ_BAND";
+	cfNodeId = "REPLACE_CF_ID_NODE_ID";
+	// Optional: one Commerce category per dosage form, for category-based browsing.
+	// Leave the map empty to skip. [GUESS] Category is the most reliable storefront facet.
+	categoryByForm = Map();
+	// categoryByForm.put("Tablet", "REPLACE_CATEGORY_ID");
+	// -------------------------------------------
+
+	rec = Plant_Vault[ID == recId];
+	if(rec.count() == 0 || isNull(rec.Node_ID) || rec.Node_ID == "")
+	{
+		info "No record or Node ID for " + recId;
+		return;
+	}
+
+	// ---- Build masked values ----
+	nodeId = rec.Node_ID;
+	dosage = ifnull(rec.Dosage_Form, "");
+	certList = List();
+	if(rec.Certification != null)
+	{
+		certList = rec.Certification;
+	}
+	certText = certList.toString(", ");
+	moq = ifnull(rec.MOQ, 0);
+	moqUnit = ifnull(rec.MOQ_Unit, "Units");
+
+	// MOQ band: a small, fixed set of values that works as a filter facet.
+	if(moq < 10000)
+	{
+		moqBand = "Under 10K";
+	}
+	else if(moq < 50000)
+	{
+		moqBand = "10K - 50K";
+	}
+	else if(moq < 100000)
+	{
+		moqBand = "50K - 1L";
+	}
+	else
+	{
+		moqBand = "1L+";
+	}
+
+	// ---- Custom fields (per variant) ----
+	cfs = List();
+	cfs.add({"customfield_id":cfNodeId,"value":nodeId});
+	cfs.add({"customfield_id":cfDosageForm,"value":dosage});
+	cfs.add({"customfield_id":cfCertification,"value":certText});
+	cfs.add({"customfield_id":cfMoq,"value":moq.toString()});
+	cfs.add({"customfield_id":cfMoqBand,"value":moqBand});
+
+	variant = Map();
+	variant.put("sku",nodeId);
+	// Price is required by the API but hidden on the storefront (theme/JS thread).
+	// [GUESS] "0" is accepted; if Commerce rejects 0, use "1".
+	variant.put("rate","0");
+	variant.put("custom_fields",cfs);
+
+	// ---- Tags: second facet path (searchable, shown on product) ----
+	tags = List();
+	tags.add(dosage);
+	for each  c in certList
+	{
+		tags.add(c);
+	}
+	tags.add("MOQ " + moqBand);
+
+	body = Map();
+	body.put("name",nodeId + " | " + dosage + " CDMO Node");
+	body.put("url",nodeId.toLowerCase());
+	body.put("product_short_description",dosage + " manufacturing node. Certified: " + certText + ". MOQ: " + moq + " " + moqUnit + ".");
+	body.put("product_description","Anonymized manufacturing node " + nodeId + ". Plant identity is shared after NDA. Request a quote to start.");
+	body.put("show_in_storefront",true);
+	body.put("is_returnable",false);
+	body.put("tags",tags);
+	if(categoryByForm.containKey(dosage))
+	{
+		body.put("category_id",categoryByForm.get(dosage));
+	}
+
+	headers = Map();
+	headers.put("X-com-zoho-store-organizationid",storeOrgId);
+	headers.put("Content-Type","application/json");
+
+	productId = ifnull(rec.Commerce_Product_ID, "");
+	try
+	{
+		if(productId == "")
+		{
+			// ---- CREATE ----
+			vList = List();
+			vList.add(variant);
+			body.put("variants",vList);
+			resp = invokeurl
+			[
+				url :baseUrl + "/store/api/v1/products"
+				type :POST
+				parameters:body.toString()
+				headers:headers
+				connection:connName
+			];
+		}
+		else
+		{
+			// ---- UPDATE ----
+			// Update needs the existing variant_id, so read the product first.
+			// [GUESS] GET needs scope ZohoCommerce.items.READ.
+			existing = invokeurl
+			[
+				url :baseUrl + "/store/api/v1/products/" + productId
+				type :GET
+				headers:headers
+				connection:connName
+			];
+			oldVariants = existing.get("product").get("variants");
+			if(oldVariants != null && oldVariants.size() > 0)
+			{
+				variant.put("variant_id",oldVariants.get(0).get("variant_id"));
+			}
+			body.remove("url");
+			vList = List();
+			vList.add(variant);
+			body.put("variants",vList);
+			resp = invokeurl
+			[
+				url :baseUrl + "/store/api/v1/products/" + productId
+				type :PUT
+				parameters:body.toString()
+				headers:headers
+				connection:connName
+			];
+		}
+		code = resp.get("code");
+		if(code == 0)
+		{
+			if(productId == "")
+			{
+				rec.Commerce_Product_ID = resp.get("product").get("product_id").toString();
+			}
+			rec.Sync_Status = "Synced";
+		}
+		else
+		{
+			rec.Sync_Status = "Failed";
+		}
+		rec.Sync_Log = zoho.currenttime.toString() + " | " + resp.toString().subString(0,min(resp.toString().length(),2000));
+	}
+	catch (e)
+	{
+		rec.Sync_Status = "Failed";
+		rec.Sync_Log = zoho.currenttime.toString() + " | ERROR " + e.toString();
+	}
+}
+
+
+// ============================================================
+// Function: sync.resyncAll  (optional, for demo / bulk fix)
+// Return type: void | No arguments
+// Run from the function editor ("Execute") or a scheduled workflow.
+// ============================================================
+void sync.resyncAll()
+{
+	for each  r in Plant_Vault[Node_ID != ""]
+	{
+		thisapp.sync.pushNodeToCommerce(r.ID);
+	}
+}

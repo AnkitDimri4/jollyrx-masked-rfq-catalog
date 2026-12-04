@@ -1,0 +1,7 @@
+Plant_Name,Factory_Address,Drug_License_No,Cluster_Code,Dosage_Form,Certification,MOQ,MOQ_Unit
+Acme Test Pharma Unit 1,Plot 1 Example Industrial Area,TEST-DL-0001,BD,Tablet,WHO-GMP;Schedule M (Revised),50000,Units
+Acme Test Pharma Unit 2,Plot 2 Example Industrial Area,TEST-DL-0002,BD,Capsule,WHO-GMP,25000,Units
+Sample Labs Demo Site,Plot 3 Example Industrial Area,TEST-DL-0003,GJ,Injectable,WHO-GMP;EU-GMP,10000,Vials
+Fictional Formulations,Plot 4 Example Industrial Area,TEST-DL-0004,GJ,Oral Liquid,Schedule M (Revised),20000,Bottles
+Placeholder Healthcare,Plot 5 Example Industrial Area,TEST-DL-0005,SK,Ointment/Cream,WHO-GMP;PIC/S,150000,Units
+Demo Softgels Pvt Ltd,Plot 6 Example Industrial Area,TEST-DL-0006,TS,Softgel,WHO-GMP;USFDA,5000,Units

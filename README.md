@@ -1,0 +1,118 @@
+# JollyRx – Masked RFQ Catalog on Zoho
+
+A B2B pharma CDMO catalog where buyers can browse manufacturing capacity and request a quote **without ever learning which plant makes the product**.
+
+Real plant data lives only in a private Zoho Creator vault. Each plant gets an anonymised **Node ID** (for example `NODE-BD-01`). Only four masked facts are published to the Zoho Commerce storefront, and every quote request is logged back in Creator against that Node ID.
+
+| | |
+|---|---|
+| **Live storefront** | _added on publish_ |
+| **Demo video (3 min)** | _added after recording_ |
+| **Stack** | Zoho Creator · Deluge · Zoho Commerce · Commerce REST API · Creator Custom API · vanilla JS/CSS |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Creator["Zoho Creator — private vault"]
+    PV["Plant_Vault<br/>plant name · address · drug licence · SMF<br/>+ Node ID, dosage form, certification, MOQ"]
+    NID["Deluge: generate Node ID<br/>(on validate)"]
+    SYNC["Deluge: sync.pushNodeToCommerce<br/>(on success, allow-list only)"]
+    API["Custom API: submit_rfq<br/>validate · honeypot · rate limit"]
+    RFQ["RFQ_Requests<br/>lookup → Plant_Vault"]
+    NID --> PV
+    PV --> SYNC
+    API --> RFQ
+    RFQ -. lookup .-> PV
+  end
+
+  subgraph Commerce["Zoho Commerce — public storefront"]
+    PROD["Product per Node ID<br/>dosage form · certification · MOQ<br/>price + cart hidden"]
+    FIL["Filters<br/>dosage form · certification · MOQ band"]
+    OVL["RFQ overlay<br/>name · email · target qty"]
+    FIL --> PROD --> OVL
+  end
+
+  SYNC -- "REST API via OAuth connection<br/>4 masked fields only" --> PROD
+  OVL -- "POST multipart/form-data<br/>public key, insert-only" --> API
+  API -- "{ ok, reference: RFQ-1001 }" --> OVL
+```
+
+### Data flow
+
+1. **Add a plant** in Creator. A Deluge workflow assigns the next Node ID in its cluster (`NODE-BD-01`, `NODE-BD-02`, `NODE-GJ-01` …) before the record saves.
+2. **Sync**. On save, `sync.pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
+3. **Browse**. Buyers filter by dosage form, certification and MOQ band. Price, quantity, Add to Cart, Buy Now and the cart icon are removed.
+4. **Request a quote**. The overlay posts name, email, target quantity and the Node ID to a Creator Custom API.
+5. **Log**. The API validates input, finds the published node, rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only a reference number.
+
+### What is public and what is not
+
+| Field | Creator vault | Commerce storefront | RFQ API response |
+|---|:-:|:-:|:-:|
+| Plant name | ✅ | ❌ | ❌ |
+| Factory address | ✅ | ❌ | ❌ |
+| Drug licence no. | ✅ | ❌ | ❌ |
+| Site Master File | ✅ | ❌ | ❌ |
+| Node ID | ✅ | ✅ | ❌ |
+| Dosage form | ✅ | ✅ | ❌ |
+| Certification | ✅ | ✅ | ❌ |
+| MOQ (+ band) | ✅ | ✅ | ❌ |
+| Price | ❌ | ❌ (placeholder, hidden) | ❌ |
+| RFQ reference | ✅ | — | ✅ |
+
+---
+
+## Repository layout
+
+```
+deluge/
+  02_generate_node_id.dg        Node ID workflow (Plant_Vault, on validate) + on-success hooks
+  03_push_to_commerce.dg        Masked sync to Commerce (create / update / resync all)
+  04_submit_rfq_custom_api.dg   Public RFQ intake (Custom API function)
+commerce-js/
+  rfq-overlay.css               Catalog mode (hide price/cart) + overlay styles
+  rfq-overlay.js                Request-a-Quote button and accessible modal
+  rfq-custom-section.liquid     CSS + JS bundled as one Commerce custom section
+docs/
+  creator-schema.md             Creator forms, fields, link names, reports
+  rfq-form-schema.md            Fields the RFQ API reads and writes
+  setup-creator-and-sync.md     Step-by-step: Creator app, Commerce fields, OAuth connection
+  setup-rfq-overlay.md          Step-by-step: Custom API, theme section, selector and CORS checks
+  screenshots/                  Storefront and Creator screenshots (dummy data only)
+samples/
+  dummy_plants.csv              Fictional plants for testing (no real data)
+SECURITY.md                     Data-handling and secrets policy
+```
+
+## Setup (about 1 hour)
+
+1. **Creator app and forms**: [docs/setup-creator-and-sync.md](docs/setup-creator-and-sync.md) §1, using [docs/creator-schema.md](docs/creator-schema.md).
+2. **Node ID workflow**: paste Workflow 1 of [deluge/02_generate_node_id.dg](deluge/02_generate_node_id.dg).
+3. **Commerce custom fields + OAuth connection**: setup guide §2–3.
+4. **Masked sync**: create namespace `sync`, paste [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg), fill the CONFIG block with your store org ID and custom-field IDs.
+5. **RFQ API**: create namespace `rfq`, paste [deluge/04_submit_rfq_custom_api.dg](deluge/04_submit_rfq_custom_api.dg), publish it as a Custom API (POST, public key). Test with the `curl` in [docs/setup-rfq-overlay.md](docs/setup-rfq-overlay.md).
+6. **Storefront**: paste [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) as a custom section on the product template, set `endpoint` and `publicKey` in its CONFIG, publish.
+7. **Test data**: enter the rows from [samples/dummy_plants.csv](samples/dummy_plants.csv).
+
+Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (data centre, theme selectors, menu paths). Each one has a check described next to it.
+
+## Security highlights
+
+* **Allow-list sync.** The sync function never reads plant name, address, licence or SMF.
+* **No secrets in code.** Commerce calls use a named Creator Connection (OAuth). CONFIG blocks hold placeholders only.
+* **Insert-only public endpoint.** The RFQ Custom API can create an RFQ row and nothing else. It returns `ok`, an error code or a reference, never vault data.
+* **No enumeration.** Unknown and unpublished Node IDs get the same generic error.
+* **Abuse controls.** Server-side validation, a honeypot field, and 5 RFQs per email per hour.
+* **XSS-safe UI.** The overlay builds DOM with `textContent`, never `innerHTML` with user input.
+* **Price defence in depth.** No real price is synced, plus CSS and JS hide price and cart.
+
+Full policy: [SECURITY.md](SECURITY.md).
+
+## Deliverables
+
+- [ ] Live Zoho Commerce storefront preview URL
+- [ ] 3-minute screen recording: Creator app, Commerce customisation, Deluge/API/JS code
+- [ ] Write-up of how AI tools were used

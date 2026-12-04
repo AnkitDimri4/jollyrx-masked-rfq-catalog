@@ -1,0 +1,123 @@
+/*
+ * JollyRx – RFQ intake for the public storefront
+ * Zoho Creator > Microservices > Custom API > "+ Create Custom API"
+ *   Name / link name : submit_rfq
+ *   Method           : POST
+ *   Authentication   : Public Key   (anyone with the key can call it; see SETUP.md for why that's OK here)
+ *   User scope       : All
+ *   Content type     : multipart/form-data   (lets the browser send a "simple" request with no CORS preflight)
+ *   Parameters       : Key and Value -> each form key maps to the argument with the same name below
+ *   Response         : Standard
+ *   Function         : this one (Application: JollyRx_Vault, Namespace: rfq)
+ *
+ * Schema: Plant_Vault and RFQ_Requests exactly as in docs/creator-schema.md.
+ * This function already fills Plant and Dosage_Form, so leave "Workflow 3" in 02_generate_node_id.dg commented out.
+ *
+ * Endpoint (India DC, GUESS: use zohoapis.com if your account is on the US DC):
+ *   https://www.zohoapis.in/creator/custom/<owner_name>/submit_rfq?publickey=<PUBLIC_KEY>
+ *
+ * The function never returns anything from the vault. The only thing a caller learns is
+ * "accepted" or a validation error, so the public key can't be used to read plant data.
+ *
+ * GUESS: all arguments are declared as string because form-data arrives as text;
+ * if Creator insists on typed args, change target_qty to int and drop toLong().
+ */
+map rfq.submit_rfq(string node_id, string buyer_name, string buyer_email, string target_qty, string source_url, string website)
+{
+	resp = Map();
+
+	// 1. Honeypot: the hidden "website" field is empty for humans, bots tend to fill it.
+	//    Pretend success so the bot learns nothing.
+	if(website != null && website.trim() != "")
+	{
+		resp.put("ok",true);
+		resp.put("message","Thanks, your request has been received.");
+		return resp;
+	}
+
+	// 2. Normalise input
+	nid = ifnull(node_id,"").trim().toUpperCase();
+	name = ifnull(buyer_name,"").trim();
+	email = ifnull(buyer_email,"").trim().toLowerCase();
+	qtyText = ifnull(target_qty,"").trim();
+	src = ifnull(source_url,"").trim();
+
+	// 3. Validate
+	errors = List();
+	if(!nid.matches("^NODE-[A-Z]{2}-[0-9]{2,3}$"))
+	{
+		errors.add("node_id");
+	}
+	if(name.length() < 2 || name.length() > 100)
+	{
+		errors.add("buyer_name");
+	}
+	if(email.length() > 150 || !email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+	{
+		errors.add("buyer_email");
+	}
+	if(!qtyText.isNumber() || qtyText.toLong() < 1 || qtyText.toLong() > 100000000)
+	{
+		errors.add("target_qty");
+	}
+	if(src.length() > 250 || (src != "" && !src.startsWith("https://")))
+	{
+		src = "";
+	}
+	if(errors.size() > 0)
+	{
+		resp.put("ok",false);
+		resp.put("error","validation");
+		resp.put("fields",errors);
+		return resp;
+	}
+
+	// 4. Node must exist and be live on Commerce (Sync_Status = Synced). Same generic
+	//    message either way, so the endpoint can't be used to probe which Node IDs exist.
+	node = Plant_Vault[Node_ID == nid && Sync_Status == "Synced"];
+	if(node.count() == 0)
+	{
+		resp.put("ok",false);
+		resp.put("error","unknown_product");
+		return resp;
+	}
+
+	// 5. Light rate limit: max 5 RFQs per email per hour.
+	recent = RFQ_Requests[Buyer_Email == email && Added_Time >= zoho.currenttime.subHour(1)].count();
+	if(recent >= 5)
+	{
+		resp.put("ok",false);
+		resp.put("error","rate_limited");
+		return resp;
+	}
+
+	// 6. Log the RFQ against the node
+	qty = qtyText.toLong();
+	newId = insert into RFQ_Requests
+	[
+		Added_User = zoho.adminuser
+		Node_ID = nid
+		Plant = node.ID
+		Buyer_Name = name
+		Buyer_Email = email
+		Target_Qty = qty
+		Dosage_Form = node.Dosage_Form
+		Source_Page = src
+		Status = "New"
+	];
+
+	// 7. Optional: notify sales internally (real plant name stays inside Zoho)
+	// sendmail
+	// [
+	// 	from :zoho.adminuserid
+	// 	to :"sales@example.com"
+	// 	subject :"New RFQ for " + nid
+	// 	message :name + " (" + email + ") wants " + qty + " units. Plant: " + node.Plant_Name
+	// ]
+
+	resp.put("ok",true);
+	// GUESS: record IDs are long; last 6 digits are enough for a buyer-facing reference
+	resp.put("reference","RFQ-" + newId.toString().right(6));
+	resp.put("message","Thanks, your request has been received. Our team will reply by email.");
+	return resp;
+}
