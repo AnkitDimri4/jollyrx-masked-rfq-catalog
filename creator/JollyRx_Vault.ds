@@ -32,7 +32,6 @@ application "JollyRx Vault"
 				type = text
 				displayname = "Drug License No."
 				maxchar = 60
-				no duplicate
 			)
 			Site_Master_File
 			(

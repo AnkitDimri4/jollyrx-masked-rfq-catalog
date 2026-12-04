@@ -10,6 +10,16 @@
 //         block to "Successful form submission" (On Success) unchanged.
 // ============================================================
 
+// Drug license numbers must be unique. Enforced here because the
+// .ds importer rejects the field-level "no duplicate" property.
+licenseNo = ifnull(input.Drug_License_No, "").trim().toUpperCase();
+if(Plant_Vault[Drug_License_No == licenseNo].count() > 0)
+{
+	alert "This drug license number is already in the vault.";
+	cancel submit;
+}
+input.Drug_License_No = licenseNo;
+
 cluster = ifnull(input.Cluster_Code, "").trim().toUpperCase();
 if(cluster.length() != 2)
 {
