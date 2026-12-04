@@ -7,7 +7,7 @@ Real plant data lives only in a private Zoho Creator vault. Each plant gets an a
 | Live links | |
 |---|---|
 | **Live storefront** | [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in) |
-| **Demo video (3 min)** | [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4) |
+| **Demo video (3 min)** | [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4) (open, then **View raw** to play or download) |
 | **AI usage write-up** | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
 | **Stack** | Zoho Creator · Deluge · Zoho Commerce · Commerce REST API · Creator Custom API · vanilla JS/CSS |
 
@@ -115,7 +115,8 @@ docs/
   screenshots/                  Storefront and Creator screenshots (fictional data only)
   video/                        3-minute demo video
 samples/
-  dummy_plants.csv              Fictional plants for testing (no real data)
+  demo_plants_india.csv         9 fictional Indian plants used in the live demo
+  dummy_plants.csv              Minimal fictional test set (no real data)
 SECURITY.md                     Data-handling and secrets policy
 ```
 
@@ -131,7 +132,7 @@ How AI was used in this build, where it got things wrong, and what I decided and
 4. **Masked sync**: in the Default namespace, paste [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg), fill the CONFIG block with your store org ID and custom-field IDs.
 5. **RFQ API**: in the Default namespace, paste [deluge/04_submit_rfq_custom_api.dg](deluge/04_submit_rfq_custom_api.dg) and publish it as a Custom API (GET, public key). Test steps are in [docs/setup-rfq-overlay.md](docs/setup-rfq-overlay.md).
 6. **Storefront**: in the theme editor add [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) as a custom section on the Home, Product and Collection templates, set `endpoint` and `publicKey` in its CONFIG, then publish.
-7. **Test data**: enter the rows from [samples/dummy_plants.csv](samples/dummy_plants.csv).
+7. **Test data**: enter the 9 fictional plants from [samples/demo_plants_india.csv](samples/demo_plants_india.csv) (the live demo data), or the minimal set in [samples/dummy_plants.csv](samples/dummy_plants.csv).
 
 Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (theme selectors, menu paths). The data centre is fixed to India (zoho.in). Each one has a check described next to it.
 
