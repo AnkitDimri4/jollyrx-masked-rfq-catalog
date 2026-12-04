@@ -1,6 +1,157 @@
 # AI usage write-up
 
-Final version, written from the live build on 4 Dec 2026. The storefront is live at [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in), the vault runs in Zoho Creator, and the code is in this repository. All plant data is fictional.
+**Summary.** JollyRx is a B2B catalog of Indian contract manufacturing plants. Buyers compare plants by dosage form, certification and minimum order, and ask for a quote, but they never learn which plant it is. Real plant details stay in a private Zoho Creator vault. Each plant gets a public Node ID, and only four fields reach the Zoho Commerce store. Quotes come back to Creator by Node ID. AI did most of the hands-on build; I set the rules, approved every publish and tested the result live. The store is at [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in). All plant data is fictional.
+
+## At a glance
+
+```mermaid
+flowchart LR
+  subgraph Creator["Zoho Creator: private vault"]
+    PV["Plant_Vault form<br/>Private: plant name, address,<br/>drug licence, SMF, Molecule<br/>Public key: Node ID from Deluge"]
+    PUSH["pushNodeToCommerce (Deluge)<br/>Allow-list: 4 masked fields only<br/>Auth: stored Zoho connection"]
+    API["submit_rfq Custom API (Deluge)<br/>Checks fields, honeypot,<br/>5 per email per hour<br/>Returns only ok or an error"]
+    RFQ["RFQ_Requests form<br/>Name, work email, quantity,<br/>Node ID, source page"]
+    PV --> PUSH
+    API --> RFQ
+  end
+  subgraph Commerce["Zoho Commerce: public store"]
+    PROD["Product per Node ID<br/>NODE-BD-01 to NODE-UK-01<br/>Dosage form, certification, MOQ"]
+    FIL["Item Filters<br/>Dosage Form, Certification,<br/>Minimum Order"]
+    THEME["Theme custom section<br/>Hides price, quantity and cart<br/>Request a quote overlay"]
+    BUYER["Buyer (public)<br/>Never sees the plant behind a node"]
+    PROD --> FIL
+    BUYER --> THEME
+  end
+  PUSH -- "4 masked fields" --> PROD
+  THEME -- "GET (no-cors)" --> API
+```
+
+*Architecture: the vault and the store share one key, the Node ID. Everything that identifies a plant stays in Creator.*
+
+## Data flow 1: adding a plant
+
+```mermaid
+flowchart TD
+  A["1. Team adds a plant<br/>Plant_Vault form"] --> B["2. Deluge makes the Node ID<br/>Cluster code + next number: NODE-BD-01"]
+  B --> C{"Duplicate ID or licence?"}
+  C -- yes --> X["Save is blocked<br/>Error shown, nothing is synced"]
+  C -- no --> D["3. Record saved in the vault<br/>Identity and Molecule stay private"]
+  D --> E["4. pushNodeToCommerce runs<br/>Sends Node ID, form, certification, MOQ"]
+  E --> F["5. Product is live in Commerce<br/>Sync status set to Synced"]
+```
+
+*Adding a plant: a duplicate Node ID or drug licence stops the save, so nothing half-valid reaches the store.*
+
+## Data flow 2: a buyer asks for a quote
+
+```mermaid
+sequenceDiagram
+  participant B as Buyer (public)
+  participant S as Store overlay (Commerce theme)
+  participant A as submit_rfq API (Creator)
+  participant T as All RFQs (JollyRx team)
+  B->>S: 1. Clicks Request a quote
+  B->>S: 2. Name, work email, quantity
+  S->>A: 3. GET in no-cors mode, with Node ID
+  Note over A: 4. Checks fields, honeypot, rate limit
+  A->>T: 5. Row saved by Node ID
+  S-->>B: 6. Plain thank-you
+  Note over T: 7. Team sees the real plant behind the node
+```
+
+*Sending a quote: Creator sends no CORS headers, so the form sends in no-cors mode. The row is still logged, and the buyer sees a plain thank-you.*
+
+## Build steps
+
+Seven steps, from an empty Creator account to a live store. Each step says what it does, how it was done, and what you see.
+
+### Step 1: Build the private vault
+
+**What it does:** stores each plant's real details where buyers can't reach them.
+
+**How:** a Zoho Creator app with two forms. Plant_Vault holds the private fields (plant name, factory address, drug licence, Site Master File, Molecule) and the public ones (dosage form, certification, MOQ, Node ID). RFQ_Requests holds quotes. The 9 fictional plants come from `samples/demo_plants_india.csv`.
+
+**What you see:** the All Plant Vaults report, one row per plant.
+
+![All Plant Vaults report in Zoho Creator](screenshots/05-creator-vault.jpg)
+
+*All Plant Vaults: the private record for each fictional plant.*
+
+### Step 2: Give each plant a Node ID
+
+**What it does:** gives every plant a public code that hides its name.
+
+**How:** a Deluge workflow (`deluge/02_generate_node_id.dg`) runs when a plant is added. It takes the two-letter cluster code and the next free number, so the first Baddi plant is NODE-BD-01. It refuses a duplicate ID or drug licence.
+
+**What you see:** the Masked Nodes report, which shows only the public fields.
+
+![Masked Nodes report](screenshots/08-creator-masked-nodes.jpg)
+
+*Masked Nodes: the only fields allowed to leave the vault.*
+
+### Step 3: Send only the public fields to the store
+
+**What it does:** creates or updates the store product for each plant.
+
+**How:** the Deluge function `pushNodeToCommerce` (`deluge/03_push_to_commerce.dg`) runs on every save. It copies only Node ID, dosage form, certification and MOQ. It signs in through a saved Zoho connection, so no key is in the code.
+
+**What you see:** each vault record marked Synced, and a matching product in Commerce.
+
+![Vault record next to its Commerce product](screenshots/07-masked-sync.jpg)
+
+*The same node in Creator and in Commerce. Name, address and licence are not copied.*
+
+### Step 4: Show the catalog with filters
+
+**What it does:** lists every node and lets buyers narrow the list.
+
+**How:** the catalog rule is "Title starts with NODE-" (Zoho's default, Price > 0, hid every node). Three filters, Dosage Form, Certification and Minimum Order, read the product tags.
+
+**What you see:** All Products with the three filters on the side.
+
+![All Products with filters](screenshots/02-catalog.jpg)
+
+*All Products: 9 nodes, filtered by dosage form, certification and MOQ.*
+
+### Step 5: Hide price and cart
+
+**What it does:** turns a shop into a quote-only catalog.
+
+**How:** one theme file, `commerce-js/rfq-custom-section.liquid`, is added to both theme sections (main and listing). It hides price, quantity and cart, and adds the home page, JollyRx branding and a "Request a quote" button.
+
+**What you see:** no price or Add to Cart anywhere.
+
+![Storefront home page](screenshots/01-home.jpg)
+
+*Home page: JollyRx branding and a Request a quote button.*
+
+![Product page for one node](screenshots/03-product.jpg)
+
+*Product page: Node ID and specs only, no price or cart.*
+
+### Step 6: Log quotes back to Creator
+
+**What it does:** saves each quote request against its Node ID.
+
+**How:** the quote form calls a Creator Custom API, `submit_rfq`, with a GET request in no-cors mode. Its Deluge function checks the fields and that the node is live, blocks bots with a hidden field, and allows 5 requests per email per hour. It replies only "ok" or an error, never vault data.
+
+**What you see:** the quote form on the store, then a new row in All RFQs.
+
+![Request a quote form](screenshots/04-quote-form.jpg)
+
+*The quote form asks for name, work email and quantity.*
+
+![All RFQs report](screenshots/06-creator-rfqs.jpg)
+
+*All RFQs: each request with its Node ID and the page it came from.*
+
+### Step 7: Test and record
+
+**What it does:** proves the full flow works on the live site.
+
+**How:** send a real quote from the store and find it in All RFQs. Check that no price, cart, plant name or Molecule shows on the store. Then record the 3-minute video from the script below.
+
+**What you see:** the same flow as in the video.
 
 ## How AI was used
 
