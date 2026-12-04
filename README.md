@@ -103,28 +103,25 @@ flowchart LR
 
 ## Repository layout
 
-```
-creator/
-  JollyRx_Vault.ds              Creator app definition (import failed on the free plan; app was built by hand)
-deluge/
-  02_generate_node_id.dg        Node ID workflow (Plant_Vault, on validate) + on-success hooks
-  03_push_to_commerce.dg        Masked sync to Commerce (create / update / resync all)
-  04_submit_rfq_custom_api.dg   Public RFQ intake (Custom API function)
-commerce-js/
-  rfq-custom-section.liquid     Storefront kit: catalog mode, pharma home page, filter labels, RFQ overlay
-docs/
-  AI_USAGE.md                   How AI was used, what I checked, and the recording script
-  creator-schema.md             Creator forms, fields, link names, reports
-  rfq-form-schema.md            Fields the RFQ API reads and writes
-  setup-creator-and-sync.md     Step-by-step: Creator app, Commerce fields, OAuth connection
-  setup-rfq-overlay.md          Step-by-step: Custom API, theme sections, what was verified
-  screenshots/                  Storefront and Creator screenshots (fictional data only)
-  video/                        3-minute demo video
-samples/
-  demo_plants_india.csv         9 fictional Indian plants used in the live demo
-  dummy_plants.csv              Minimal fictional test set (no real data)
-SECURITY.md                     Data-handling and secrets policy
-```
+| Path | What it is |
+|---|---|
+| `creator/JollyRx_Vault.ds` | Creator app definition (reference; app was built in the UI) |
+| `deluge/02_generate_node_id.dg` | Node ID workflow and on-save hooks |
+| `deluge/03_push_to_commerce.dg` | Masked sync to Commerce |
+| `deluge/04_submit_rfq_custom_api.dg` | Public RFQ intake (Custom API) |
+| `deluge/README.md` | Notes on the Deluge scripts |
+| `commerce-js/rfq-custom-section.liquid` | Storefront kit: catalog mode, home page, RFQ overlay |
+| `commerce-js/README.md` | Notes on the storefront kit |
+| `docs/AI_USAGE.md` | AI usage write-up and recording script |
+| `docs/creator-schema.md` | Creator forms, fields and reports |
+| `docs/rfq-form-schema.md` | Fields the RFQ API reads and writes |
+| `docs/setup-creator-and-sync.md` | Setup: Creator, Commerce fields, OAuth |
+| `docs/setup-rfq-overlay.md` | Setup: Custom API and theme sections |
+| `docs/screenshots/` | Storefront and Creator screenshots |
+| `docs/video/JollyRx_demo_3min.mp4` | 3-minute demo video |
+| `samples/demo_plants_india.csv` | 9 fictional plants used in the live demo |
+| `samples/dummy_plants.csv` | Minimal fictional test set |
+| `SECURITY.md` | Data-handling and secrets policy |
 
 ## AI usage
 
