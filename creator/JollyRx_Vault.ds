@@ -21,13 +21,11 @@ application "JollyRx Vault"
 				type = text
 				displayname = "Plant Name"
 				maxchar = 150
-				personal data = true
 			)
 			must have Factory_Address
 			(
 				type = textarea
 				displayname = "Factory Address"
-				personal data = true
 			)
 			must have Drug_License_No
 			(
@@ -35,7 +33,6 @@ application "JollyRx Vault"
 				displayname = "Drug License No."
 				maxchar = 60
 				no duplicate
-				personal data = true
 			)
 			Site_Master_File
 			(
@@ -146,26 +143,17 @@ application "JollyRx Vault"
 				displayname = "Node ID"
 				maxchar = 20
 			)
-			Plant
-			(
-				type = picklist
-				displayname = "Plant"
-				values = Plant_Vault.ID
-				displayformat = [Node_ID]
-			)
 			must have Buyer_Name
 			(
 				type = text
 				displayname = "Buyer Name"
 				maxchar = 100
-				personal data = true
 			)
 			must have Buyer_Email
 			(
 				type = email
 				displayname = "Buyer Email"
 				maxchar = 150
-				personal data = true
 			)
 			must have Target_Qty
 			(
@@ -281,20 +269,11 @@ application "JollyRx Vault"
 				Dosage_Form as "Dosage Form"
 				Source_Page as "Source Page"
 				Status as "Status"
-				Added_Time as "Received"
 			)
 			filters
 			(
 				Node_ID
 				Status
-			)
-			group by
-			(
-				Node_ID ascending
-			)
-			sort by
-			(
-				Added_Time descending
 			)
 		}
 	}
