@@ -1,5 +1,11 @@
 # JollyRx – Masked RFQ Catalog on Zoho
 
+![Zoho Creator](https://img.shields.io/badge/Zoho_Creator-vault-E42527?style=for-the-badge&logo=zoho&logoColor=white)
+![Deluge](https://img.shields.io/badge/Deluge-scripts-1F6FEB?style=for-the-badge)
+![Zoho Commerce](https://img.shields.io/badge/Zoho_Commerce-storefront-155E6E?style=for-the-badge&logo=zoho&logoColor=white)
+![Liquid](https://img.shields.io/badge/Liquid-theme-7AB55C?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+
 A B2B pharma CDMO catalog where buyers can browse manufacturing capacity and request a quote **without ever learning which plant makes the product**.
 
 Real plant data lives only in a private Zoho Creator vault. Each plant gets an anonymised **Node ID** (for example `NODE-BD-01`). Only four masked facts are published to the Zoho Commerce storefront, and every quote request is logged back in Creator against that Node ID.
@@ -172,3 +178,17 @@ Full policy: [SECURITY.md](SECURITY.md).
 - [x] Live Zoho Commerce storefront: [demo-60099095982.zohoecommerce.in](https://demo-60099095982.zohoecommerce.in)
 - [x] 3-minute screen recording: [docs/video/JollyRx_demo_3min.mp4](docs/video/JollyRx_demo_3min.mp4)
 - [x] Write-up of how AI tools were used: [docs/AI_USAGE.md](docs/AI_USAGE.md)
+
+---
+
+## Author
+
+**Ankit Dimri** — Full-Stack Software Engineer · 📍 Dehradun, India
+
+[![GitHub](https://img.shields.io/badge/GitHub-AnkitDimri4-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AnkitDimri4)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-ankit--dimri-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ankit-dimri)
+[![LeetCode](https://img.shields.io/badge/LeetCode-user4612mw-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/user4612mw/)
+
+---
+
+<p align="center">Created by <b>Ankit Dimri</b> · © 2024–2026 · All rights reserved</p>
