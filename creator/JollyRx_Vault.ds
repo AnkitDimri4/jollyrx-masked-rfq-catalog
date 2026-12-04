@@ -276,4 +276,66 @@ application "JollyRx Vault"
 			)
 		}
 	}
+
+	web
+	{
+		forms
+		{
+			form Plant_Vault
+			{
+				label placement = left
+			}
+			form RFQ_Requests
+			{
+				label placement = left
+			}
+		}
+		menu
+		{
+			space Space
+			{
+				displayname = "Space"
+				icon = "objects-spaceship"
+
+				section Vault
+				{
+					displayname = "Vault"
+					icon = "objects-lock"
+					form  Plant_Vault
+					{
+						icon = "objects-lock"
+					}
+					report All_Plants
+					{
+						icon = "design-todo"
+					}
+					report Masked_Nodes
+					{
+						icon = "ui-1-eye-17"
+					}
+				}
+				section RFQs
+				{
+					displayname = "RFQs"
+					icon = "ui-1-email-85"
+					form  RFQ_Requests
+					{
+						icon = "ui-1-email-85"
+					}
+					report All_RFQs
+					{
+						icon = "design-todo"
+					}
+				}
+			}
+			preference
+			{
+				icon
+				{
+					style = solid
+					show = {space,section,component}
+				}
+			}
+		}
+	}
 }
