@@ -1,304 +1,591 @@
-{% comment %} JollyRx RFQ overlay. Paste this whole file into Insert Section > Add Custom Section > Section Code. {% endcomment %}
-<style>
-/* JollyRx – catalog mode + RFQ overlay for Zoho Commerce
- * GUESS: the price / cart selectors below are common Zoho Commerce theme hooks.
- * Run the snippet in SETUP.md (step 3) on your live product page and add any
- * selector it prints that isn't listed here.
- */
+{% comment %}
+  JollyRx storefront kit for Zoho Commerce (LuxeBella / Lyra themes).
+  Add it as a custom section on the Home, Product and Collection templates
+  (custom sections are not offered in the Footer group). See docs/setup-rfq-overlay.md.
 
-/* ---- 1. Hide price, Add to Cart, Buy Now, quantity, cart icon (all pages) ---- */
+  What it does:
+    1. Catalog mode: hides price, quantity, Add to Cart, cart and wishlist everywhere.
+    2. Pharma B2B look: brand bar, home hero, footer, filter labels, product-card CTA.
+    3. RFQ overlay on product pages: name, work email, quantity -> Creator Custom API.
+
+  Before saving in the theme editor, fill the two CONFIG values in the script
+  (endpoint owner name and public key). Never commit the real key to git.
+{% endcomment %}
+<div class="jrx-kit" data-jrx-kit>
+  <template id="jrx-hero-tpl">
+    <section class="jrx-hero" aria-labelledby="jrx-hero-title">
+      <div class="jrx-wrap jrx-hero-grid">
+        <div>
+          <p class="jrx-eyebrow">India CDMO capacity &middot; verified &middot; anonymised</p>
+          <h1 id="jrx-hero-title">Source pharma manufacturing <em>without the guesswork</em></h1>
+          <p class="jrx-lead">Compare GMP-certified contract manufacturing plants by dosage form, certification and minimum order. You see the capability. The plant's identity is shared only after NDA.</p>
+          <div class="jrx-hero-cta">
+            <a class="jrx-btn jrx-btn-light" href="/collections/all-products">Browse manufacturing nodes</a>
+            <a class="jrx-btn jrx-btn-outline" href="#jrx-how">How it works</a>
+          </div>
+          <ul class="jrx-stats" aria-label="Catalog at a glance">
+            <li><strong>9</strong><span>verified nodes</span></li>
+            <li><strong>7</strong><span>dosage forms</span></li>
+            <li><strong>5</strong><span>certifications</span></li>
+            <li><strong>0</strong><span>plant names public</span></li>
+          </ul>
+        </div>
+        <aside class="jrx-preview" aria-label="Example of a masked node listing">
+          <div class="jrx-preview-head">
+            <span class="jrx-preview-id">NODE-TS-01</span>
+            <span class="jrx-pill-ok">Verified</span>
+          </div>
+          <p class="jrx-preview-title">Softgel manufacturing node</p>
+          <dl class="jrx-preview-specs">
+            <div><dt>Dosage form</dt><dd>Softgel</dd></div>
+            <div><dt>Cluster</dt><dd>Telangana</dd></div>
+            <div><dt>Certifications</dt><dd><span class="jrx-chip">WHO-GMP</span><span class="jrx-chip">EU-GMP</span><span class="jrx-chip">USFDA</span></dd></div>
+            <div><dt>Minimum order</dt><dd>1L+ units</dd></div>
+          </dl>
+          <div class="jrx-preview-hidden"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg></i><div><strong>Plant name, address and licence</strong><span>Hidden until NDA is signed</span></div></div>
+          <a class="jrx-btn jrx-btn-block" href="/products/node-ts-01">Request a quote</a>
+        </aside>
+      </div>
+    </section>
+    <section class="jrx-trust" aria-label="Certifications covered">
+      <div class="jrx-wrap jrx-trust-row">
+        <span class="jrx-trust-label">Certifications covered</span>
+        <ul>
+          <li>WHO-GMP</li><li>Schedule M (Revised)</li><li>EU-GMP</li><li>USFDA</li><li>PIC/S</li>
+        </ul>
+      </div>
+    </section>
+    <section class="jrx-how" id="jrx-how" aria-labelledby="jrx-how-title">
+      <div class="jrx-wrap">
+        <p class="jrx-eyebrow jrx-eyebrow-dark">From search to plant visit</p>
+        <h2 id="jrx-how-title">How it works</h2>
+        <ol class="jrx-steps">
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></i><strong>Filter</strong><span>Narrow nodes by dosage form, certification (WHO-GMP, USFDA, EU-GMP, PIC/S, Schedule M) and MOQ band.</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg></i><strong>Request a quote</strong><span>Send your target quantity against a Node ID. No prices are published, so every quote fits your volume.</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12l2 2 4-4"/></svg></i><strong>Sign NDA, meet the plant</strong><span>Our sourcing team shares the plant profile, site master file and commercial terms by email.</span></li>
+        </ol>
+      </div>
+    </section>
+    <section class="jrx-featured" aria-labelledby="jrx-feat-title">
+      <div class="jrx-wrap">
+        <div class="jrx-feat-head">
+          <div>
+            <p class="jrx-eyebrow jrx-eyebrow-dark">Live in the catalog</p>
+            <h2 id="jrx-feat-title">Featured nodes</h2>
+          </div>
+          <a class="jrx-link" href="/collections/all-products">View all 9 nodes &rarr;</a>
+        </div>
+        <div class="jrx-feat-grid">
+          <a class="jrx-node" href="/products/node-bd-01"><span class="jrx-node-id">NODE-BD-01</span><strong>Tablet</strong><span class="jrx-node-meta">Baddi cluster &middot; MOQ 1L+</span><span><span class="jrx-chip">WHO-GMP</span><span class="jrx-chip">Schedule M</span></span></a>
+          <a class="jrx-node" href="/products/node-gj-01"><span class="jrx-node-id">NODE-GJ-01</span><strong>Injectable</strong><span class="jrx-node-meta">Gujarat cluster &middot; MOQ 10K&ndash;50K</span><span><span class="jrx-chip">WHO-GMP</span><span class="jrx-chip">EU-GMP</span><span class="jrx-chip">PIC/S</span></span></a>
+          <a class="jrx-node" href="/products/node-ts-01"><span class="jrx-node-id">NODE-TS-01</span><strong>Softgel</strong><span class="jrx-node-meta">Telangana cluster &middot; MOQ 1L+</span><span><span class="jrx-chip">WHO-GMP</span><span class="jrx-chip">EU-GMP</span><span class="jrx-chip">USFDA</span></span></a>
+        </div>
+      </div>
+    </section>
+    <section class="jrx-vault" aria-labelledby="jrx-vault-title">
+      <div class="jrx-wrap jrx-vault-grid">
+        <div>
+          <h2 id="jrx-vault-title">Confidential by design</h2>
+          <p>Every plant lives in a private vault. Only the fields on the left are ever published. Everything on the right stays private until both sides sign an NDA.</p>
+        </div>
+        <div class="jrx-vault-cols">
+          <div class="jrx-vault-col"><h3>Public on JollyRx</h3><ul><li>Node ID</li><li>Dosage form</li><li>Certifications</li><li>Minimum order band</li></ul></div>
+          <div class="jrx-vault-col jrx-vault-private"><h3>Private until NDA</h3><ul><li>Company and plant name</li><li>Factory address</li><li>Drug licence number</li><li>Site master file</li></ul></div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <footer class="jrx-footer">
+    <div class="jrx-wrap jrx-footer-grid">
+      <div>
+        <p class="jrx-logo jrx-logo-light">JollyRx<span>CDMO Node Catalog</span></p>
+        <p>Anonymised listings of Indian contract manufacturing sites. Every node is verified before it goes live.</p>
+      </div>
+      <div>
+        <h2>Catalog</h2>
+        <a href="/collections/all-products">All manufacturing nodes</a>
+      </div>
+      <div>
+        <h2>Confidentiality</h2>
+        <p>Plant name, address, licence and site master file stay private until an NDA is signed.</p>
+      </div>
+    </div>
+    <p class="jrx-wrap jrx-copy">Demo store with fictional data.</p>
+  </footer>
+</div>
+
+<style>
+:root {
+  --jrx-brand: #0b5f73;
+  --jrx-brand-dark: #084a5a;
+  --jrx-brand-soft: #e6f2f4;
+  --jrx-accent: #f2b705;
+  --jrx-ink: #1c232b;
+  --jrx-muted: #5a6470;
+  --jrx-line: #d9e1e6;
+}
+
+/* ---------- 1. Catalog mode: no price, cart, quantity or wishlist ---------- */
+[data-zc-theme-pdp-price-row],
+[data-zc-theme-current-price],
+[data-zs-pricing-container],
 [data-zs-selling-price],
 [data-zs-label-price],
-[data-zs-product-price],
-[data-zs-add-to-cart],
-[data-zs-buy-now],
-[data-zs-quantity],
-[data-zs-view-cart],
-[data-zs-cart-count],
-.theme-product-price,
-.theme-product-price-container,
-.theme-prod-price,
-.theme-product-selling-price,
-.theme-product-label-price,
-.theme-product-discount,
-.theme-cart-button,
-.theme-buy-now-button,
-.theme-product-detail-add-to-cart,
-.theme-product-quantity,
-.theme-cart-icon,
-.theme-cart-container,
-.zpcart-icon,
-.product-price,
-.add-to-cart,
-.buy-now {
+zcs-add-to-cart,
+[data-zc-add-to-cart],
+[data-zc-product-detail-counter],
+quantity-counter,
+a[data-zc-cart-link],
+a[href="/cart"],
+a[href="/wishlists"],
+body > section:has(#announcementCarousel),
+body > section:has(> footer) {
   display: none !important;
 }
 
-/* ---- 2. RFQ trigger button ---- */
-.jrx-rfq-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 16px 0;
-  padding: 14px 28px;
-  border: 0;
-  border-radius: 6px;
-  background: #0b5f73;
-  color: #fff;
-  font: 600 16px/1.2 inherit;
-  cursor: pointer;
-}
-.jrx-rfq-btn:hover { background: #084a5a; }
-.jrx-rfq-btn:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
-.jrx-rfq-note { margin: 4px 0 0; font-size: 13px; color: #5a6470; }
+/* ---------- 2. Look and feel ---------- */
+.jrx-wrap { box-sizing: border-box; width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.jrx-brandbar { display: flex; align-items: center; gap: 10px; margin-right: 24px; text-decoration: none; }
+.jrx-logo { margin: 0; font: 700 20px/1.1 inherit; color: var(--jrx-brand); letter-spacing: -0.2px; }
+.jrx-logo span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--jrx-muted); }
+.jrx-logo-light, .jrx-logo-light span { color: #fff; }
+.jrx-logo-light span { opacity: 0.75; }
 
-/* ---- 3. Overlay ---- */
-.jrx-rfq-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(10, 20, 30, 0.55);
+.jrx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border: 2px solid var(--jrx-brand); border-radius: 6px;
+  background: var(--jrx-brand); color: #fff !important; font: 600 15px/1.2 inherit;
+  text-decoration: none; cursor: pointer;
 }
+.jrx-btn:hover { background: var(--jrx-brand-dark); border-color: var(--jrx-brand-dark); }
+.jrx-btn:focus-visible { outline: 3px solid var(--jrx-accent); outline-offset: 2px; }
+.jrx-btn-ghost { background: transparent; color: var(--jrx-brand) !important; }
+.jrx-btn-ghost:hover { background: var(--jrx-brand-soft); }
+
+.jrx-hero { position: relative; overflow: hidden; padding: 84px 0 88px; color: #fff;
+  background: radial-gradient(900px 420px at 85% 10%, rgba(120, 200, 210, 0.28), transparent 60%), linear-gradient(135deg, #0a3d4a 0%, #0b5f73 55%, #0e7186 100%); }
+.jrx-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
+  background-image: linear-gradient(rgba(255,255,255,0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.25) 1px, transparent 1px);
+  background-size: 44px 44px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); }
+.jrx-hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 56px; align-items: center; }
+.jrx-eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #9fe0e8; }
+.jrx-eyebrow-dark { color: var(--jrx-brand); }
+.jrx-hero h1 { margin: 0 0 18px; font-size: clamp(34px, 4.6vw, 56px); font-weight: 700; line-height: 1.06; letter-spacing: -1px; color: #fff; }
+.jrx-hero h1 em { font-style: normal; color: #9fe0e8; }
+.jrx-lead { max-width: 580px; margin: 0 0 32px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,0.82); }
+.jrx-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.jrx-btn-light { background: #fff; border-color: #fff; color: var(--jrx-brand-dark) !important; }
+.jrx-btn-light:hover { background: #e9f6f8; border-color: #e9f6f8; }
+.jrx-btn-outline { background: transparent; border-color: rgba(255,255,255,0.6); color: #fff !important; }
+.jrx-btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+.jrx-btn-block { width: 100%; box-sizing: border-box; }
+.jrx-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 44px 0 0; padding: 0; list-style: none; }
+.jrx-stats li { padding: 0 28px; border-left: 1px solid rgba(255,255,255,0.22); }
+.jrx-stats li:first-child { padding-left: 0; border-left: 0; }
+.jrx-stats strong { display: block; font-size: 34px; font-weight: 700; line-height: 1.1; color: #fff; }
+.jrx-stats span { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+.jrx-preview { padding: 26px; border-radius: 16px; background: #fff; color: var(--jrx-ink); box-shadow: 0 30px 70px rgba(3, 30, 38, 0.45); transform: rotate(1.2deg); }
+.jrx-preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.jrx-preview-id { font: 700 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--jrx-brand); }
+.jrx-pill-ok { padding: 3px 10px; border-radius: 999px; background: #e3f5ec; color: #1e7d4f; font-size: 12px; font-weight: 700; }
+.jrx-preview-title { margin: 0 0 16px; font-size: 21px; font-weight: 700; }
+.jrx-preview-specs { margin: 0 0 18px; }
+.jrx-preview-specs div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--jrx-line); font-size: 14px; }
+.jrx-preview-specs dt { color: var(--jrx-muted); }
+.jrx-preview-specs dd { margin: 0; font-weight: 600; text-align: right; }
+.jrx-chip { display: inline-block; margin: 2px 0 2px 6px; padding: 2px 8px; border-radius: 999px; background: var(--jrx-brand-soft); color: var(--jrx-brand); font-size: 12px; font-weight: 700; }
+.jrx-preview-hidden { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 12px 14px; border: 1px dashed #c9d3d9; border-radius: 10px; background: #f6f8f9; }
+.jrx-preview-hidden i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; background: #fff3cd; }
+.jrx-preview-hidden svg { width: 18px; height: 18px; fill: #9a6b00; }
+.jrx-preview-hidden strong { display: block; font-size: 14px; }
+.jrx-preview-hidden span { font-size: 13px; color: var(--jrx-muted); }
+
+.jrx-trust { padding: 22px 0; background: #fff; border-bottom: 1px solid var(--jrx-line); }
+.jrx-trust-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.jrx-trust-label { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--jrx-muted); }
+.jrx-trust ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jrx-trust li { padding: 8px 16px; border: 1px solid var(--jrx-line); border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--jrx-ink); background: #fafcfd; }
+
+.jrx-how { padding: 80px 0; background: #f5f8fa; }
+.jrx-how h2, .jrx-featured h2 { margin: 0 0 32px; font-size: clamp(28px, 3vw, 36px); font-weight: 700; letter-spacing: -0.5px; color: var(--jrx-ink); }
+.jrx-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.jrx-steps li { position: relative; padding: 30px 26px 28px; border: 1px solid var(--jrx-line); border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(15, 42, 51, 0.06); counter-increment: s; }
+.jrx-steps li::before { content: "0" counter(s); position: absolute; top: 24px; right: 24px; font-size: 30px; font-weight: 800; color: #e3ecef; }
+.jrx-steps i { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 12px; background: var(--jrx-brand); }
+.jrx-steps svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.jrx-steps strong { display: block; margin-bottom: 8px; font-size: 19px; color: var(--jrx-ink); }
+.jrx-steps span { color: var(--jrx-muted); line-height: 1.6; }
+
+.jrx-featured { padding: 80px 0; background: #fff; }
+.jrx-feat-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.jrx-feat-head h2 { margin-bottom: 28px; }
+.jrx-link { margin-bottom: 32px; font-weight: 700; color: var(--jrx-brand); text-decoration: none; }
+.jrx-link:hover { text-decoration: underline; }
+.jrx-feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+.jrx-node { display: flex; flex-direction: column; gap: 8px; padding: 26px; border: 1px solid var(--jrx-line); border-top: 4px solid var(--jrx-brand); border-radius: 14px; color: var(--jrx-ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.jrx-node:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 42, 51, 0.12); }
+.jrx-node-id { font: 700 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--jrx-brand); }
+.jrx-node strong { font-size: 22px; }
+.jrx-node-meta { color: var(--jrx-muted); font-size: 14px; }
+.jrx-node .jrx-chip:first-child { margin-left: 0; }
+
+.jrx-vault { padding: 72px 0; background: #143844; color: #cfdde2; }
+.jrx-vault-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+.jrx-vault h2 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 34px); color: #fff; }
+.jrx-vault p { margin: 0; line-height: 1.7; }
+.jrx-vault-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.jrx-vault-col { padding: 22px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+.jrx-vault-col h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #9fe0e8; }
+.jrx-vault-private h3 { color: #f2c94c; }
+.jrx-vault-col ul { margin: 0; padding: 0; list-style: none; }
+.jrx-vault-col li { padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.08); color: #fff; }
+.jrx-vault-private li { color: rgba(255,255,255,0.55); }
+
+@media (max-width: 860px) {
+  .jrx-hero { padding: 56px 0 64px; }
+  .jrx-hero-grid, .jrx-vault-grid { grid-template-columns: 1fr; gap: 36px; }
+  .jrx-preview { transform: none; }
+  .jrx-stats { grid-template-columns: repeat(2, auto); row-gap: 18px; }
+  .jrx-stats li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .jrx-vault-cols { grid-template-columns: 1fr; }
+}
+
+.jrx-footer { padding: 48px 0 20px; background: #0f2a33; color: #cfdde2; font-size: 14px; line-height: 1.6; }
+.jrx-footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; }
+.jrx-footer h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+.jrx-footer a { color: #fff; }
+.jrx-footer .jrx-logo, .jrx-footer .jrx-logo span, .jrx-footer .jrx-logo b { color: #fff !important; }
+.jrx-footer .jrx-logo small { color: rgba(255,255,255,.7) !important; }
+.jrx-copy { margin-top: 28px !important; padding-top: 16px !important; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; opacity: 0.7; }
+
+.jrx-card-cta { display: block; width: 100%; margin-top: 10px; padding: 11px 12px; font-size: 14px; }
+.jrx-spec-title { color: var(--jrx-brand) !important; }
+
+/* ---------- 3. RFQ button + overlay ---------- */
+.jrx-rfq-btn { width: 100%; margin: 8px 0 4px; font-size: 16px; }
+.jrx-rfq-note { margin: 6px 0 16px; font-size: 13px; color: var(--jrx-muted); }
+.jrx-rfq-backdrop { position: fixed; inset: 0; z-index: 99999; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 20, 30, 0.55); }
 .jrx-rfq-backdrop.is-open { display: flex; }
-.jrx-rfq-dialog {
-  position: relative;
-  width: 100%;
-  max-width: 440px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  padding: 28px 24px 24px;
-  border-radius: 10px;
-  background: #fff;
-  color: #1c232b;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  font-family: inherit;
-}
-.jrx-rfq-dialog h2 { margin: 0 0 4px; font-size: 22px; }
-.jrx-rfq-node {
-  display: inline-block;
-  margin: 0 0 18px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #e6f2f4;
-  color: #0b5f73;
-  font: 600 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.jrx-rfq-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background: none;
-  font-size: 26px;
-  line-height: 1;
-  color: #5a6470;
-  cursor: pointer;
-}
+.jrx-rfq-dialog { position: relative; box-sizing: border-box; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 28px 24px 24px; border-radius: 10px; background: #fff; color: var(--jrx-ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+.jrx-rfq-dialog h2 { margin: 0 0 6px; font-size: 22px; }
+.jrx-rfq-node { display: inline-block; margin: 0 0 18px; padding: 3px 10px; border-radius: 999px; background: var(--jrx-brand-soft); color: var(--jrx-brand); font: 600 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.jrx-rfq-close { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--jrx-muted); cursor: pointer; }
 .jrx-rfq-field { margin-bottom: 14px; }
 .jrx-rfq-field label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
-.jrx-rfq-field input,
-.jrx-rfq-field select {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #c4ccd4;
-  border-radius: 6px;
-  font: 16px/1.3 inherit; /* 16px stops iOS zoom */
-}
-.jrx-rfq-field input:focus,
-.jrx-rfq-field select:focus { border-color: #0b5f73; outline: 2px solid rgba(11, 95, 115, 0.25); }
+.jrx-rfq-field input { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #c4ccd4; border-radius: 6px; font: 16px/1.3 inherit; }
+.jrx-rfq-field input:focus { border-color: var(--jrx-brand); outline: 2px solid rgba(11, 95, 115, 0.25); }
 .jrx-rfq-field input[aria-invalid="true"] { border-color: #c0392b; }
-.jrx-rfq-row { display: flex; gap: 10px; }
-.jrx-rfq-row .jrx-rfq-field:first-child { flex: 2; }
-.jrx-rfq-row .jrx-rfq-field:last-child { flex: 1; }
 .jrx-rfq-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
-.jrx-rfq-msg { min-height: 20px; margin: 4px 0 12px; font-size: 14px; }
+.jrx-rfq-msg { min-height: 20px; margin: 4px 0 12px; font-size: 14px; line-height: 1.5; }
 .jrx-rfq-msg.is-error { color: #c0392b; }
 .jrx-rfq-msg.is-ok { color: #1e7d4f; }
-.jrx-rfq-submit { width: 100%; margin: 0; justify-content: center; }
 .jrx-rfq-submit[disabled] { opacity: 0.6; cursor: wait; }
 .jrx-rfq-privacy { margin: 12px 0 0; font-size: 12px; color: #6b7580; }
 body.jrx-rfq-locked { overflow: hidden; }
+
+/* ---------- 4. Site-wide polish: header, listing, product page ---------- */
+body { -webkit-font-smoothing: antialiased; }
+[data-zc-theme-site-header-top-bar] { background: rgba(255,255,255,0.96) !important; border-bottom: 1px solid var(--jrx-line); box-shadow: 0 1px 12px rgba(15,42,51,0.05); backdrop-filter: saturate(1.4) blur(8px); }
+[data-zc-theme-site-header-top-bar] a.flex.items-center:not(.jrx-brandbar) { white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--jrx-ink); }
+[data-zc-theme-site-header-top-bar] a.flex.items-center:not(.jrx-brandbar):hover { color: var(--jrx-brand); }
+.jrx-brandbar { gap: 12px; }
+.jrx-mark { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0b5f73, #0e7186); color: #fff; font: 800 15px/1 inherit; letter-spacing: -0.5px; box-shadow: 0 4px 10px rgba(11,95,115,0.25); }
+.jrx-logo { font-size: 19px; color: var(--jrx-ink); }
+.jrx-logo span { margin-top: 2px; font-size: 10px; letter-spacing: 1.2px; }
+.jrx-head-cta { padding: 9px 16px !important; font-size: 14px !important; border-radius: 8px !important; white-space: nowrap; }
+@media (max-width: 860px) { .jrx-head-cta { display: none !important; } }
+
+/* Listing */
+.jrx-list-intro { max-width: 760px; margin: 10px 0 28px; color: var(--jrx-muted); font-size: 16px; line-height: 1.6; }
+.category-toolbar-title { font-weight: 700 !important; letter-spacing: -0.5px; color: var(--jrx-ink); }
+product-filter .border-color.border-t { display: none; }
+product-sort button, filter-dropdown button { border-radius: 8px !important; border-color: var(--jrx-line) !important; font-weight: 600; }
+#filterDropdownMenu { border-radius: 12px !important; border: 1px solid var(--jrx-line) !important; box-shadow: 0 18px 40px rgba(15,42,51,0.14) !important; }
+#filterDropdownMenu input[type="checkbox"] { accent-color: var(--jrx-brand); }
+[data-zc-theme-filtered-tag-container] a, [data-zc-theme-filtered-tag-container] button { border-radius: 999px !important; }
+.category-product-grid { gap: 24px !important; }
+.category-product-grid .product-card { padding: 14px 14px 18px; border: 1px solid var(--jrx-line); border-radius: 16px; background: #fff; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.category-product-grid .product-card:hover { transform: translateY(-3px); border-color: #b9d3da; box-shadow: 0 16px 34px rgba(15,42,51,0.12); }
+.product-card-image-wrapper { border-radius: 12px; aspect-ratio: 4 / 3 !important; height: auto !important; margin-bottom: 14px; }
+.product-card-image-wrapper.jrx-has-art picture, .product-card-image-wrapper.jrx-has-art shimmer-effect, .product-card-image-wrapper.jrx-has-art [data-theme-product-image-skeleton-loader] { visibility: hidden; }
+.product-card-product-name { font-weight: 700 !important; font-size: 16px !important; color: var(--jrx-ink); }
+.product-card p.line-clamp-1 { -webkit-line-clamp: 2; line-clamp: 2; color: var(--jrx-muted); font-weight: 400 !important; }
+.jrx-card-cta { border-radius: 10px; }
+
+/* Masked "art" used instead of product photos */
+.jrx-art { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; overflow: hidden; color: #fff; pointer-events: none;
+  background: radial-gradient(240px 160px at 90% 0%, rgba(159,224,232,0.35), transparent 70%), linear-gradient(140deg, var(--jrx-a1, #0a3d4a), var(--jrx-a2, #0b5f73) 60%, var(--jrx-a3, #0e7186)); }
+.jrx-art::before { content: ""; position: absolute; inset: 0; opacity: 0.16; background-image: linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px); background-size: 26px 26px; }
+.jrx-art > * { position: relative; }
+.jrx-art-id { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); font: 700 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.5px; }
+.jrx-art-form { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+.jrx-art-lock { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.75); }
+.jrx-art-lock svg { width: 13px; height: 13px; fill: #f2c94c; }
+.jrx-art-big { position: relative; min-height: 640px; border-radius: 20px; padding: 32px; }
+.jrx-art-big .jrx-art-id { font-size: 15px; padding: 6px 14px; }
+.jrx-art-big .jrx-art-form { font-size: clamp(40px, 5vw, 64px); }
+.jrx-art-big .jrx-art-lock { font-size: 15px; }
+.jrx-art-big .jrx-art-lock svg { width: 16px; height: 16px; }
+.jrx-art-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.jrx-art-chips span { padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); font-size: 13px; font-weight: 700; }
+
+/* Product page */
+.jrx-has-big-art product-images, .jrx-has-big-art [data-zc-theme-pdp-gallery-rating], .jrx-has-big-art [data-zc-theme-pdp-share] { display: none !important; }
+.pdp-tag-badge { padding: 4px 12px !important; border-radius: 999px !important; background: var(--jrx-brand-soft) !important; color: var(--jrx-brand) !important; font-weight: 700 !important; font-size: 13px !important; border: 0 !important; }
+.product-details-section h1 { letter-spacing: -0.6px; color: var(--jrx-ink); }
+custom-fields { display: block; padding: 22px; border: 1px solid var(--jrx-line); border-radius: 16px; background: #fafcfd; }
+.luxe-custom-fields-fields [data-zc-variant-custom-fields] { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.luxe-custom-fields-fields [data-zc-variant-custom-fields] > div { padding: 12px 14px !important; border-radius: 10px; background: #fff; border: 1px solid #e6edf0; }
+.luxe-custom-fields-fields [data-zc-customfield-label] p { font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.8px; color: var(--jrx-muted) !important; }
+.luxe-custom-fields-fields [data-zc-customfield-display-value] { font-size: 15px !important; font-weight: 700; color: var(--jrx-ink) !important; }
+.pdp-cta-row { margin-top: 20px !important; padding: 22px !important; border-radius: 16px; background: linear-gradient(135deg, #f0f8fa, #e6f2f4); border: 1px solid #cfe3e8; }
+.pdp-cta-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 0 !important; }
+.jrx-logo span { white-space: nowrap; }
+.jrx-has-big-art > .mt-5 { display: none !important; }
+.jrx-rfq-btn { padding: 16px 24px; border-radius: 10px; font-size: 17px; box-shadow: 0 10px 24px rgba(11,95,115,0.25); }
+.jrx-assure { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--jrx-ink); }
+.jrx-assure li { display: flex; gap: 8px; align-items: center; }
+.jrx-assure li::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #1e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+.pdp-description-block { margin-top: 24px; padding: 22px; border: 1px solid var(--jrx-line); border-radius: 16px; }
+.jrx-rfq-dialog { border-radius: 16px; padding: 32px 28px 26px; }
+.jrx-rfq-dialog h2 { font-size: 24px; letter-spacing: -0.3px; }
+.jrx-rfq-field input { border-radius: 8px; padding: 12px 14px; }
+@media (max-width: 860px) { .jrx-art-big { min-height: 280px; } .luxe-custom-fields-fields [data-zc-variant-custom-fields] { grid-template-columns: 1fr; } }
 </style>
+
 <script>
-/* JollyRx – RFQ overlay for Zoho Commerce product pages
- * - Hides price / cart controls (CSS does most of it, this catches late renders)
- * - Reads the masked Node ID from the page
- * - Opens an RFQ form and posts it to a Zoho Creator Custom API
- *
- * No OAuth token, client secret or refresh token lives here. The only value is the
- * Custom API public key, which can do exactly one thing: create an RFQ row after
- * server-side validation. See SETUP.md, "Why the public key is safe enough".
- */
 (function () {
   'use strict';
+  if (window.__jrxKit) return; // the section may be rendered twice in the editor
+  window.__jrxKit = true;
 
   var CONFIG = {
-    // GUESS: India data centre. Use https://www.zohoapis.com/... for a US account.
+    // India data centre. Replace OWNER_NAME with the Creator account owner.
     endpoint: 'https://www.zohoapis.in/creator/custom/OWNER_NAME/submit_rfq',
+    // Custom API public key. It can only create an RFQ row; see docs/setup-rfq-overlay.md.
     publicKey: 'PASTE_PUBLIC_KEY_HERE',
-
-    // 'cors'    : read Creator's JSON reply (needs Creator to send CORS headers; test first)
-    // 'no-cors' : fire-and-forget; request still reaches Creator, reply can't be read
-    // 'iframe'  : skip the API and open a published Creator form with Node ID prefilled
-    mode: 'cors',
-    // Only used in 'iframe' mode. Creator > Publish > the RFQ form's public URL.
-    publishedFormUrl: 'https://creatorapp.zohopublic.in/OWNER_NAME/jollyrx-vault/form-perma/RFQ_Requests/PUBLISHED_KEY',
-
-    nodeIdPattern: /NODE-[A-Z]{2}-\d{2,3}/,
-    // Where the Node ID may live, checked in order. GUESS on the Zoho hooks.
-    nodeIdSources: [
-      '[data-node-id]',
-      '[data-zs-product-sku]',
-      '.theme-product-sku',
-      '[data-zs-product-name]',
-      '.theme-product-name',
-      'h1'
-    ],
-    // Where to put the "Request a Quote" button. First match wins.
-    buttonAnchors: [
-      '[data-zs-add-to-cart]',
-      '.theme-cart-button',
-      '.theme-product-detail-add-to-cart',
-      '[data-zs-product-name]',
-      '.theme-product-name',
-      'h1'
-    ],
-    hideSelectors: [
-      '[data-zs-selling-price]', '[data-zs-label-price]', '[data-zs-product-price]',
-      '[data-zs-add-to-cart]', '[data-zs-buy-now]', '[data-zs-quantity]',
-      '.theme-product-price', '.theme-cart-button', '.theme-buy-now-button',
-      '.theme-product-quantity'
-    ]
+    // true only if Creator ever returns CORS headers for this domain (then the buyer sees the reference).
+    readReply: false,
+    nodeIdPattern: /NODE-[A-Z]{2}-\d{2,3}/
   };
 
-  /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
-  function firstMatch(list) {
-    for (var i = 0; i < list.length; i++) {
-      var el = $(list[i]);
-      if (el) return el;
-    }
-    return null;
-  }
-  function el(tag, attrs, children) {
-    var node = document.createElement(tag);
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) {
-      if (k === 'text') node.textContent = attrs[k];
-      else node.setAttribute(k, attrs[k]);
+      if (k === 'text') n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]);
     });
-    (children || []).forEach(function (c) { node.appendChild(c); });
-    return node;
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+
+  /* ---------- Branding ---------- */
+  function brandHeader() {
+    if ($('.jrx-brandbar')) return;
+    var nav = $('body > section a[href="/home"]');
+    if (!nav) return;
+    var logo = el('a', { href: '/', class: 'jrx-brandbar', 'aria-label': 'JollyRx home' }, [
+      el('span', { class: 'jrx-mark', 'aria-hidden': 'true', text: 'Rx' }),
+      el('p', { class: 'jrx-logo', text: 'JollyRx' })
+    ]);
+    $('.jrx-logo', logo).appendChild(el('span', { text: 'CDMO Node Catalog' }));
+    nav.parentNode.insertBefore(logo, nav);
+    nav.textContent = 'Home';
+    var browse = el('a', { href: '/collections/all-products', class: nav.className, text: 'Manufacturing nodes' });
+    browse.style.marginLeft = '20px';
+    nav.parentNode.insertBefore(browse, nav.nextSibling);
   }
 
-  /* ---------- 1. Node ID ---------- */
+  function homePage() {
+    if (path !== '/' && path !== '/home') return;
+    var main = $('main');
+    var tpl = $('#jrx-hero-tpl');
+    if (!main || !tpl || $('.jrx-hero', main)) return;
+    // Hide the theme's demo sections (beauty hero, best sellers...), but not this kit.
+    $$('main > section').forEach(function (s) { if (!s.querySelector('[data-jrx-kit]')) s.style.display = 'none'; });
+    main.insertBefore(tpl.content.cloneNode(true), main.firstChild);
+    document.title = 'JollyRx | CDMO manufacturing node catalog';
+  }
+
+  /* ---------- Listing pages ---------- */
+  function labelFilters() {
+    // The theme titles every tag filter "tags". Name each group by the options it holds.
+    var heads = $$('#filterDropdownMenu *').filter(function (n) {
+      return !n.children.length && /^\s*tags\s*$/i.test(n.textContent);
+    });
+    var groups = heads.map(function (n) {
+      // Widest ancestor that still holds only this one heading = this filter's group.
+      var g = n;
+      while (g.parentNode && g.parentNode !== document.body && (g.parentNode.textContent.match(/\btags\b/gi) || []).length === 1) g = g.parentNode;
+      return g.textContent;
+    });
+    heads.forEach(function (n, i) {
+      if (/MOQ/.test(groups[i])) n.textContent = 'Minimum order (MOQ)';
+      else if (/GMP|USFDA|PIC\/S|Schedule M/.test(groups[i])) n.textContent = 'Certification';
+      else n.textContent = 'Dosage form';
+    });
+  }
+
+  function cardButtons() {
+    $$('zcs-add-to-cart').forEach(function (cart) {
+      var card = cart.parentNode;
+      for (var i = 0; card && i < 6 && !$('a[href^="/products/"]', card); i++) card = card.parentNode;
+      var link = card && $('a[href^="/products/"]', card);
+      if (!link || $('.jrx-card-cta', card)) return;
+      cart.parentNode.insertBefore(el('a', { class: 'jrx-btn jrx-card-cta', href: link.getAttribute('href'), text: 'View node & request quote' }), cart);
+    });
+  }
+
+  /* ---------- Product page ---------- */
   function findNodeId() {
-    var re = CONFIG.nodeIdPattern;
-    for (var i = 0; i < CONFIG.nodeIdSources.length; i++) {
-      var node = $(CONFIG.nodeIdSources[i]);
-      if (!node) continue;
-      var raw = node.getAttribute('data-node-id') || node.getAttribute('data-zs-product-sku') || node.textContent || '';
-      var m = raw.toUpperCase().match(re);
+    var sources = [$('h1'), document.querySelector('custom-fields')];
+    for (var i = 0; i < sources.length; i++) {
+      var m = sources[i] && sources[i].textContent.toUpperCase().match(CONFIG.nodeIdPattern);
       if (m) return m[0];
     }
-    var fromTitle = (document.title || '').toUpperCase().match(re);
-    if (fromTitle) return fromTitle[0];
-    var fromUrl = decodeURIComponent(location.pathname).toUpperCase().match(re);
-    return fromUrl ? fromUrl[0] : null;
+    var t = document.title.toUpperCase().match(CONFIG.nodeIdPattern);
+    return t ? t[0] : null;
   }
 
-  /* ---------- 2. Hide commerce controls ---------- */
-  function hideCommerceBits() {
-    CONFIG.hideSelectors.forEach(function (sel) {
-      document.querySelectorAll(sel).forEach(function (n) {
-        n.style.setProperty('display', 'none', 'important');
-        n.setAttribute('aria-hidden', 'true');
-        if ('disabled' in n) n.disabled = true;
-      });
+  function productPage() {
+    if (path.indexOf('/products/') !== 0 || $('[data-jrx-trigger]')) return;
+    var id = findNodeId();
+    var anchor = $('zcs-add-to-cart');
+    if (!id || !anchor) return;
+    var btn = el('button', { type: 'button', class: 'jrx-btn jrx-rfq-btn', 'data-jrx-trigger': '1', text: 'Request a quote' });
+    btn.addEventListener('click', function () { openOverlay(id); });
+    var note = el('p', { class: 'jrx-rfq-note', text: 'Pricing is shared on request, based on volume and destination market.' });
+    anchor.parentNode.insertBefore(btn, anchor);
+    anchor.parentNode.insertBefore(note, anchor);
+    $$('custom-fields p').forEach(function (p) {
+      if (/^\s*customi[sz]ation\s*$/i.test(p.textContent)) { p.textContent = 'Node specifications'; p.classList.add('jrx-spec-title'); }
     });
   }
 
-  /* ---------- 3. Overlay ---------- */
-  var overlay, form, msg, submitBtn, lastFocus, currentNodeId;
+
+  /* ---------- Masked artwork, listing intro, header CTA ---------- */
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>';
+  var HUES = { tablet: ['#0a3d4a', '#0b5f73', '#0e7186'], capsule: ['#1d2d5c', '#2f4a8a', '#3d5fa8'], injectable: ['#0d3550', '#14507a', '#1a6a9c'],
+    'oral liquid': ['#0b4a4a', '#0e6b66', '#16867d'], 'powder/sachet': ['#2c3a4a', '#41566b', '#557089'], softgel: ['#4a2c0f', '#8a5216', '#b0701f'], 'ointment/cream': ['#3b2453', '#5a3a7e', '#7650a0'] };
+  function art(id, form, big, certs) {
+    var a = el('div', { class: 'jrx-art' + (big ? ' jrx-art-big' : ''), 'aria-hidden': 'true' });
+    var h = HUES[(form || '').toLowerCase()];
+    if (h) a.setAttribute('style', '--jrx-a1:' + h[0] + ';--jrx-a2:' + h[1] + ';--jrx-a3:' + h[2]);
+    a.appendChild(el('span', { class: 'jrx-art-id', text: id }));
+    var mid = el('div', {}, [el('div', { class: 'jrx-art-form', text: form })]);
+    if (certs && certs.length) mid.appendChild(el('div', { class: 'jrx-art-chips' }, certs.map(function (c) { return el('span', { text: c }); })));
+    a.appendChild(mid);
+    var lock = el('span', { class: 'jrx-art-lock' });
+    lock.innerHTML = LOCK + '<span>Plant identity shared after NDA</span>';
+    a.appendChild(lock);
+    return a;
+  }
+  function parseTitle(t) {
+    var m = (t || '').match(/(NODE-[A-Z]{2}-\d{2,3})\s*\|\s*(.+?)\s+CDMO Node/i);
+    return m ? { id: m[1].toUpperCase(), form: m[2] } : null;
+  }
+  function headerCta() {
+    var icons = $('[data-zc-theme-site-header-top-bar] .header-icons');
+    if (!icons || $('.jrx-head-cta', icons)) return;
+    icons.insertBefore(el('a', { class: 'jrx-btn jrx-head-cta', href: '/collections/all-products', text: 'Request a quote' }), icons.firstChild);
+    icons.style.alignItems = 'center';
+  }
+  function listingPage() {
+    if (path.indexOf('/collections/') !== 0) return;
+    var h = $('.category-toolbar-title');
+    if (h && h.textContent.trim() !== 'Manufacturing nodes') h.textContent = 'Manufacturing nodes';
+    var crumb = $('product-filter nav span.font-medium');
+    if (crumb) crumb.textContent = 'Manufacturing nodes';
+    var bar = h && h.parentNode;
+    if (bar && !$('.jrx-list-intro')) {
+      bar.parentNode.insertBefore(el('p', { class: 'jrx-list-intro', text: 'Verified, anonymised contract manufacturing plants across India. Filter by dosage form, certification and minimum order, then request a quote by Node ID.' }), bar.nextSibling);
+    }
+    $$('.product-card').forEach(function (card) {
+      var wrap = $('.product-card-image-wrapper', card);
+      var info = parseTitle(($('.product-card-product-name', card) || {}).textContent);
+      if (!wrap || !info || $('.jrx-art', wrap)) return;
+      wrap.classList.add('jrx-has-art');
+      wrap.appendChild(art(info.id, info.form, false));
+    });
+  }
+  function productArt() {
+    if (path.indexOf('/products/') !== 0) return;
+    var box = $('[data-zc-theme-image-container]');
+    var info = parseTitle(($('h1') || {}).textContent);
+    if (!box || !info || $('.jrx-art', box)) return;
+    var certs = [];
+    $$('[data-zc-customfield-container]').forEach(function (f) {
+      var label = ($('[data-zc-customfield-label]', f) || {}).textContent || '';
+      if (/certif/i.test(label)) certs = (($('[data-zc-customfield-display-value]', f) || {}).textContent || '').split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+    });
+    box.classList.add('jrx-has-big-art');
+    box.insertBefore(art(info.id, info.form, true, certs), box.firstChild);
+    var note = $('.jrx-rfq-note');
+    if (note && !$('.jrx-assure')) {
+      note.parentNode.insertBefore(el('ul', { class: 'jrx-assure' }, [
+        el('li', { text: 'Reply from our sourcing team within one business day' }),
+        el('li', { text: 'Plant name, licence and site master file shared after NDA' }),
+        el('li', { text: 'No obligation, no published prices' })
+      ]), note.nextSibling);
+    }
+  }
+
+  /* ---------- RFQ overlay ---------- */
+  var overlay, form, msg, submitBtn, lastFocus, nodeId, keysBound = false;
+
+  function field(id, name, label, type, extra) {
+    var input = el('input', Object.assign({ id: id, name: name, type: type, required: 'required' }, extra || {}));
+    return el('div', { class: 'jrx-rfq-field' }, [el('label', { for: id, text: label }), input]);
+  }
 
   function buildOverlay() {
     msg = el('p', { class: 'jrx-rfq-msg', role: 'status', 'aria-live': 'polite' });
-    submitBtn = el('button', { type: 'submit', class: 'jrx-rfq-btn jrx-rfq-submit', text: 'Send RFQ' });
-
+    submitBtn = el('button', { type: 'submit', class: 'jrx-btn jrx-rfq-btn jrx-rfq-submit', text: 'Send RFQ' });
     form = el('form', { novalidate: 'novalidate' }, [
-      el('div', { class: 'jrx-rfq-field' }, [
-        el('label', { for: 'jrx-name', text: 'Your name' }),
-        el('input', { id: 'jrx-name', name: 'buyer_name', type: 'text', autocomplete: 'name', required: 'required', maxlength: '100' })
-      ]),
-      el('div', { class: 'jrx-rfq-field' }, [
-        el('label', { for: 'jrx-email', text: 'Work email' }),
-        el('input', { id: 'jrx-email', name: 'buyer_email', type: 'email', autocomplete: 'email', required: 'required', maxlength: '150' })
-      ]),
-      el('div', { class: 'jrx-rfq-field' }, [
-        el('label', { for: 'jrx-qty', text: 'Target quantity (units)' }),
-        el('input', { id: 'jrx-qty', name: 'target_qty', type: 'number', inputmode: 'numeric', min: '1', step: '1', required: 'required' })
-      ]),
-      // honeypot: humans never see or fill it
+      field('jrx-name', 'buyer_name', 'Your name', 'text', { autocomplete: 'name', maxlength: '100' }),
+      field('jrx-email', 'buyer_email', 'Work email', 'email', { autocomplete: 'email', maxlength: '150' }),
+      field('jrx-qty', 'target_qty', 'Target quantity (units)', 'number', { inputmode: 'numeric', min: '1', step: '1' }),
       el('div', { class: 'jrx-rfq-hp', 'aria-hidden': 'true' }, [
         el('label', { for: 'jrx-website', text: 'Website' }),
         el('input', { id: 'jrx-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' })
       ]),
       msg,
       submitBtn,
-      el('p', { class: 'jrx-rfq-privacy', text: 'We share your request only with the JollyRx sourcing team. Manufacturer identity is disclosed after NDA.' })
+      el('p', { class: 'jrx-rfq-privacy', text: 'Only the JollyRx sourcing team sees your request. The manufacturer is named after NDA.' })
     ]);
     form.addEventListener('submit', onSubmit);
-
-    var closeBtn = el('button', { type: 'button', class: 'jrx-rfq-close', 'aria-label': 'Close', text: '×' });
-    closeBtn.addEventListener('click', closeOverlay);
-
+    var close = el('button', { type: 'button', class: 'jrx-rfq-close', 'aria-label': 'Close', text: '×' });
+    close.addEventListener('click', closeOverlay);
     var dialog = el('div', { class: 'jrx-rfq-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'jrx-rfq-title' }, [
-      closeBtn,
-      el('h2', { id: 'jrx-rfq-title', text: 'Request a quote' }),
-      el('span', { class: 'jrx-rfq-node', id: 'jrx-rfq-node' }),
-      form
+      close, el('h2', { id: 'jrx-rfq-title', text: 'Request a quote' }), el('span', { class: 'jrx-rfq-node', id: 'jrx-rfq-node' }), form
     ]);
-
     overlay = el('div', { class: 'jrx-rfq-backdrop' }, [dialog]);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOverlay(); });
+    if (keysBound) { document.body.appendChild(overlay); return; }
+    keysBound = true;
     document.addEventListener('keydown', function (e) {
       if (!overlay.classList.contains('is-open')) return;
       if (e.key === 'Escape') closeOverlay();
-      if (e.key === 'Tab') trapFocus(e, dialog);
+      if (e.key === 'Tab') {
+        var f = $$('button, input:not([tabindex="-1"])', overlay);
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
     document.body.appendChild(overlay);
   }
 
-  function trapFocus(e, root) {
-    var f = root.querySelectorAll('button, input:not([tabindex="-1"]), select');
-    if (!f.length) return;
-    var first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
-  function openOverlay() {
-    currentNodeId = findNodeId();
-    if (!currentNodeId) {
-      alertLike('This product is missing its Node ID. Please contact us directly.');
-      return;
-    }
-    if (CONFIG.mode === 'iframe') {
-      var url = CONFIG.publishedFormUrl + '?Node_ID=' + encodeURIComponent(currentNodeId) +
-        '&Source_Page=' + encodeURIComponent(location.href);
-      window.open(url, '_blank', 'noopener');
-      return;
-    }
-    if (!overlay) buildOverlay();
-    $('#jrx-rfq-node').textContent = currentNodeId;
+  function openOverlay(id) {
+    nodeId = id;
+    if (!overlay || !overlay.isConnected) buildOverlay(); // the theme can re-render the body
+    $('#jrx-rfq-node').textContent = id;
     setMsg('', '');
-    form.hidden = false;
+    showInputs(true);
     lastFocus = document.activeElement;
     overlay.classList.add('is-open');
     document.body.classList.add('jrx-rfq-locked');
@@ -311,11 +598,8 @@ body.jrx-rfq-locked { overflow: hidden; }
     if (lastFocus) lastFocus.focus();
   }
 
-  function alertLike(text) {
-    // no window.alert: keeps the page usable and screen-reader friendly
-    var b = $('.jrx-rfq-btn');
-    var n = el('p', { class: 'jrx-rfq-note', role: 'alert', text: text });
-    if (b && b.parentNode) b.parentNode.insertBefore(n, b.nextSibling);
+  function showInputs(on) {
+    $$('.jrx-rfq-field, .jrx-rfq-submit', form).forEach(function (n) { n.style.display = on ? '' : 'none'; });
   }
 
   function setMsg(text, kind) {
@@ -323,8 +607,16 @@ body.jrx-rfq-locked { overflow: hidden; }
     msg.className = 'jrx-rfq-msg' + (kind ? ' is-' + kind : '');
   }
 
-  /* ---------- 4. Validate + submit ---------- */
-  function validate(data) {
+  function onSubmit(e) {
+    e.preventDefault();
+    var data = {
+      node_id: nodeId,
+      buyer_name: form.buyer_name.value.trim(),
+      buyer_email: form.buyer_email.value.trim(),
+      target_qty: form.target_qty.value.trim(),
+      source_url: location.origin + location.pathname,
+      website: form.website.value
+    };
     var bad = [];
     if (data.buyer_name.length < 2) bad.push('jrx-name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.buyer_email)) bad.push('jrx-email');
@@ -333,106 +625,60 @@ body.jrx-rfq-locked { overflow: hidden; }
     ['jrx-name', 'jrx-email', 'jrx-qty'].forEach(function (id) {
       $('#' + id).setAttribute('aria-invalid', bad.indexOf(id) > -1 ? 'true' : 'false');
     });
-    return bad;
-  }
+    if (bad.length) { setMsg('Please check the highlighted fields.', 'error'); $('#' + bad[0]).focus(); return; }
 
-  function onSubmit(e) {
-    e.preventDefault();
-    var data = {
-      node_id: currentNodeId,
-      buyer_name: form.buyer_name.value.trim(),
-      buyer_email: form.buyer_email.value.trim(),
-      target_qty: form.target_qty.value.trim(),
-      source_url: location.origin + location.pathname, // no query string
-      website: form.website.value
-    };
-    var bad = validate(data);
-    if (bad.length) {
-      setMsg('Please check the highlighted fields.', 'error');
-      $('#' + bad[0]).focus();
-      return;
-    }
-
-    // multipart/form-data keeps this a "simple" CORS request (no preflight)
-    var body = new FormData();
-    Object.keys(data).forEach(function (k) { body.append(k, data[k]); });
-
+    // GET with query parameters. Creator rejected multipart POST from the browser (code 2930).
+    var params = new URLSearchParams(data);
+    params.set('publickey', CONFIG.publicKey);
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
     setMsg('', '');
 
-    var url = CONFIG.endpoint + '?publickey=' + encodeURIComponent(CONFIG.publicKey);
-    var opts = { method: 'POST', body: body, mode: CONFIG.mode === 'no-cors' ? 'no-cors' : 'cors', credentials: 'omit' };
-
-    fetch(url, opts)
-      .then(function (res) {
-        if (CONFIG.mode === 'no-cors') return { ok: true }; // opaque reply, assume accepted
-        return res.json().then(function (j) {
-          // GUESS: Creator may wrap the function's map, e.g. { code: 3000, result: {...} }
-          return j && j.result ? j.result : j;
-        });
-      })
-      .then(function (r) {
+    // Creator's Custom API sends no CORS headers to the storefront domain, so the reply
+    // can't be read. 'no-cors' still delivers the GET and Creator logs the RFQ (verified).
+    // The form validates first; Creator validates again, rate-limits and drops honeypot hits.
+    var mode = CONFIG.readReply ? 'cors' : 'no-cors';
+    fetch(CONFIG.endpoint + '?' + params.toString(), { method: 'GET', mode: mode, credentials: 'omit', cache: 'no-store' })
+      .then(function (res) { return mode === 'no-cors' ? { ok: true } : res.json(); })
+      .then(function (j) {
+        var r = j && j.result ? j.result : j; // Creator wraps the function's map in {code, result}
         if (r && r.ok) {
           form.reset();
-          form.hidden = true;
-          setMsg('Thanks! Your RFQ for ' + currentNodeId + ' is in' +
-            (r.reference ? ' (ref ' + r.reference + ')' : '') + '. We will reply by email within 1 business day.', 'ok');
-          window.dispatchEvent(new CustomEvent('jrx:rfq-submitted', { detail: { nodeId: currentNodeId } }));
+          showInputs(false); // keep the message (it lives inside the form) visible
+          setMsg('Thanks! Your RFQ for ' + nodeId + ' is in' + (r.reference ? ' (ref ' + r.reference + ')' : '') +
+            '. Our sourcing team will reply by email within one business day.', 'ok');
         } else {
-          var err = (r && r.error) || 'unknown';
-          var text = {
+          setMsg({
             validation: 'Please check your details and try again.',
-            unknown_product: 'This product is no longer taking quotes.',
+            unknown_product: 'This node is not taking quotes right now.',
             rate_limited: 'You have sent several requests recently. Please try again in an hour.'
-          }[err] || 'Something went wrong. Please try again.';
-          setMsg(text, 'error');
+          }[r && r.error] || 'Something went wrong. Please try again.', 'error');
         }
       })
-      .catch(function () {
-        setMsg('Could not reach our server. Please try again, or email sourcing@jollyrx.example.', 'error');
-      })
-      .then(function () {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Send RFQ';
-      });
+      .catch(function () { setMsg('Could not reach our server. Please try again in a minute.', 'error'); })
+      .then(function () { submitBtn.disabled = false; submitBtn.textContent = 'Send RFQ'; });
   }
 
-  /* ---------- 5. Mount ---------- */
-  function mountButton() {
-    if ($('.jrx-rfq-btn[data-jrx-trigger]')) return;
-    if (!findNodeId()) return; // not a product page with a Node ID
-    var anchor = firstMatch(CONFIG.buttonAnchors);
-    if (!anchor || !anchor.parentNode) return;
-    var btn = el('button', { type: 'button', class: 'jrx-rfq-btn', 'data-jrx-trigger': '1', text: 'Request a Quote' });
-    btn.addEventListener('click', openOverlay);
-    var note = el('p', { class: 'jrx-rfq-note', text: 'Pricing is shared on request, based on volume and destination market.' });
-    anchor.parentNode.insertBefore(note, anchor.nextSibling);
-    anchor.parentNode.insertBefore(btn, note);
-  }
-
-  function run() {
-    hideCommerceBits();
-    mountButton();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-
-  // Commerce re-renders parts of the page (variants, quick view), so re-apply.
+  /* ---------- Run, and re-run when the theme re-renders ---------- */
+  function run() { brandHeader(); headerCta(); homePage(); labelFilters(); cardButtons(); listingPage(); productPage(); productArt(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   var pending = false;
   new MutationObserver(function () {
     if (pending) return;
     pending = true;
     requestAnimationFrame(function () { pending = false; run(); });
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 {% schema %}
 {
-  "name": "JollyRx RFQ overlay",
-  "available_in": { "pages": ["product", "collection", "index", "search"] },
-  "footer-group": true,
-  "presets": [ { "name": "JollyRx RFQ overlay" } ]
+  "name": "JollyRx storefront kit",
+  "available_in": {
+    "templates": ["index", "collection", "product", "search"],
+    "header-group": false,
+    "footer-group": true
+  },
+  "settings": [],
+  "presets": [ { "name": "JollyRx storefront kit" } ]
 }
 {% endschema %}

@@ -19,7 +19,7 @@ flowchart LR
   subgraph Creator["Zoho Creator — private vault"]
     PV["Plant_Vault<br/>plant name · address · drug licence · SMF<br/>+ Node ID, dosage form, certification, MOQ"]
     NID["Deluge: generate Node ID<br/>(on validate)"]
-    SYNC["Deluge: sync.pushNodeToCommerce<br/>(on success, allow-list only)"]
+    SYNC["Deluge: pushNodeToCommerce<br/>(on success, allow-list only)"]
     API["Custom API: submit_rfq<br/>validate · honeypot · rate limit"]
     RFQ["RFQ_Requests<br/>lookup → Plant_Vault"]
     NID --> PV
@@ -36,17 +36,16 @@ flowchart LR
   end
 
   SYNC -- "REST API via OAuth connection<br/>4 masked fields only" --> PROD
-  OVL -- "POST multipart/form-data<br/>public key, insert-only" --> API
-  API -- "{ ok, reference: RFQ-xxxxxx }" --> OVL
+  OVL -- "GET, no-cors<br/>public key, insert-only" --> API
 ```
 
 ### Data flow
 
 1. **Add a plant** in Creator. A Deluge workflow assigns the next Node ID in its cluster (`NODE-BD-01`, `NODE-BD-02`, `NODE-GJ-01` …) before the record saves.
-2. **Sync**. On save, `sync.pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
+2. **Sync**. On save, `pushNodeToCommerce` builds a product from an explicit allow-list of fields and calls the Commerce Products API through a Creator OAuth Connection. It stores the product ID and the API response on the record.
 3. **Browse**. Buyers filter by dosage form, certification and MOQ band. Price, quantity, Add to Cart, Buy Now and the cart icon are removed.
-4. **Request a quote**. The overlay posts name, email, target quantity and the Node ID to a Creator Custom API.
-5. **Log**. The API validates input, finds the node only if it is live on Commerce (`Sync_Status = Synced`), rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only a reference number.
+4. **Request a quote**. The overlay sends name, email, target quantity and the Node ID to a Creator Custom API (a GET in `no-cors` mode, because the API sends no CORS headers to the store domain).
+5. **Log**. The API validates input, finds the node only if it is live on Commerce (`Sync_Status = Synced`), rate-limits per email, inserts an `RFQ_Requests` row linked to the plant, and returns only ok or an error code. Nothing from the vault is ever returned.
 
 ### What is public and what is not
 
@@ -61,7 +60,7 @@ flowchart LR
 | Certification | ✅ | ✅ | ❌ |
 | MOQ (+ band) | ✅ | ✅ | ❌ |
 | Price | ❌ | ❌ (placeholder, hidden) | ❌ |
-| RFQ reference | ✅ | — | ✅ |
+| RFQ row | ✅ | — | ❌ (ok / error only) |
 
 ---
 
@@ -73,31 +72,34 @@ deluge/
   03_push_to_commerce.dg        Masked sync to Commerce (create / update / resync all)
   04_submit_rfq_custom_api.dg   Public RFQ intake (Custom API function)
 commerce-js/
-  rfq-overlay.css               Catalog mode (hide price/cart) + overlay styles
-  rfq-overlay.js                Request-a-Quote button and accessible modal
-  rfq-custom-section.liquid     CSS + JS bundled as one Commerce custom section
+  rfq-custom-section.liquid     Storefront kit: catalog mode, pharma home page, filter labels, RFQ overlay
 docs/
+  AI_USAGE.md                   How AI was used, what I checked, and the recording script
   creator-schema.md             Creator forms, fields, link names, reports
   rfq-form-schema.md            Fields the RFQ API reads and writes
   setup-creator-and-sync.md     Step-by-step: Creator app, Commerce fields, OAuth connection
-  setup-rfq-overlay.md          Step-by-step: Custom API, theme section, selector and CORS checks
+  setup-rfq-overlay.md          Step-by-step: Custom API, theme sections, what was verified
   screenshots/                  Storefront and Creator screenshots (dummy data only)
 samples/
   dummy_plants.csv              Fictional plants for testing (no real data)
 SECURITY.md                     Data-handling and secrets policy
 ```
 
+## AI usage
+
+How AI was used in this build, where it got things wrong, and what I decided and checked myself: [docs/AI_USAGE.md](docs/AI_USAGE.md).
+
 ## Setup (about 1 hour)
 
 1. **Creator app and forms**: [docs/setup-creator-and-sync.md](docs/setup-creator-and-sync.md) §1, using [docs/creator-schema.md](docs/creator-schema.md).
 2. **Node ID workflow**: paste Workflow 1 of [deluge/02_generate_node_id.dg](deluge/02_generate_node_id.dg).
 3. **Commerce custom fields + OAuth connection**: setup guide §2–3.
-4. **Masked sync**: create namespace `sync`, paste [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg), fill the CONFIG block with your store org ID and custom-field IDs.
-5. **RFQ API**: create namespace `rfq`, paste [deluge/04_submit_rfq_custom_api.dg](deluge/04_submit_rfq_custom_api.dg), publish it as a Custom API (POST, public key). Test with the `curl` in [docs/setup-rfq-overlay.md](docs/setup-rfq-overlay.md).
-6. **Storefront**: paste [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) as a custom section on the product template, set `endpoint` and `publicKey` in its CONFIG, publish.
+4. **Masked sync**: in the Default namespace, paste [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg), fill the CONFIG block with your store org ID and custom-field IDs.
+5. **RFQ API**: in the Default namespace, paste [deluge/04_submit_rfq_custom_api.dg](deluge/04_submit_rfq_custom_api.dg) and publish it as a Custom API (GET, public key). Test steps are in [docs/setup-rfq-overlay.md](docs/setup-rfq-overlay.md).
+6. **Storefront**: in the theme editor add [commerce-js/rfq-custom-section.liquid](commerce-js/rfq-custom-section.liquid) as a custom section on the Home, Product and Collection templates, set `endpoint` and `publicKey` in its CONFIG, then publish.
 7. **Test data**: enter the rows from [samples/dummy_plants.csv](samples/dummy_plants.csv).
 
-Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (data centre, theme selectors, menu paths). Each one has a check described next to it.
+Values marked **[GUESS]** in the code are assumptions about a specific Zoho account (theme selectors, menu paths). The data centre is fixed to India (zoho.in). Each one has a check described next to it.
 
 ## Security highlights
 

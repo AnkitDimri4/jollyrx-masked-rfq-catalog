@@ -10,6 +10,7 @@ config.local.*
 # Zoho exports and real data (never commit)
 exports/
 *.ds
+!creator/JollyRx_Vault.ds
 *_export.csv
 *_backup.*
 real_data/

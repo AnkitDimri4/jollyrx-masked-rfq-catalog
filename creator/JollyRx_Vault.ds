@@ -1,0 +1,341 @@
+/*
+ * JollyRx Vault - Zoho Creator application definition
+ * Import: Creator > Create Application > Import from file > this .ds
+ * Forms and link names match docs/creator-schema.md and the Deluge in deluge/.
+ */
+application "JollyRx Vault"
+{
+	date format = "dd-MMM-yyyy"
+	time zone = "Asia/Calcutta"
+	time format = "24-hr"
+
+	forms
+	{
+		form Plant_Vault
+		{
+			displayname = "Plant Vault"
+			success message = "Plant saved. Node ID issued."
+
+			must have Plant_Name
+			(
+				type = text
+				displayname = "Plant Name"
+				maxchar = 150
+			)
+			must have Factory_Address
+			(
+				type = textarea
+				displayname = "Factory Address"
+			)
+			must have Drug_License_No
+			(
+				type = text
+				displayname = "Drug License No."
+				maxchar = 60
+			)
+			Site_Master_File
+			(
+				type = upload file
+				displayname = "Site Master File"
+				browse = local_drive
+			)
+			must have Cluster_Code
+			(
+				type = picklist
+				displayname = "Cluster Code"
+				maxchar = 100
+				values = {"BD","GJ","SK","MH","TS","UK"}
+			)
+			must have Dosage_Form
+			(
+				type = picklist
+				displayname = "Dosage Form"
+				maxchar = 100
+				values = {"Tablet","Capsule","Oral Liquid","Injectable","Ointment/Cream","Softgel","Powder/Sachet"}
+			)
+			must have Certification
+			(
+				type = list
+				displayname = "Certification"
+				values = {"WHO-GMP","Schedule M (Revised)","EU-GMP","USFDA","PIC/S"}
+			)
+			must have MOQ
+			(
+				type = number
+				displayname = "MOQ (units)"
+				maxchar = 10
+			)
+			MOQ_Unit
+			(
+				type = picklist
+				displayname = "MOQ Unit"
+				maxchar = 100
+				values = {"Units","Strips","Bottles","Vials"}
+				initial value = "Units"
+			)
+			Node_Seq
+			(
+				type = number
+				displayname = "Node Seq"
+				maxchar = 10
+			)
+			Node_ID
+			(
+				type = text
+				displayname = "Node ID"
+				maxchar = 20
+			)
+			Commerce_Product_ID
+			(
+				type = text
+				displayname = "Commerce Product ID"
+				maxchar = 40
+			)
+			Sync_Status
+			(
+				type = picklist
+				displayname = "Sync Status"
+				maxchar = 100
+				values = {"Pending","Synced","Failed"}
+				initial value = "Pending"
+			)
+			Sync_Log
+			(
+				type = textarea
+				displayname = "Sync Log"
+			)
+
+			actions
+			{
+				on add
+				{
+					submit
+					(
+						type = submit
+						displayname = "Save Plant"
+					)
+				}
+				on edit
+				{
+					update
+					(
+						type = submit
+						displayname = "Update"
+					)
+					cancel
+					(
+						type = cancel
+						displayname = "Cancel"
+					)
+				}
+			}
+		}
+
+		form RFQ_Requests
+		{
+			displayname = "RFQ Requests"
+			success message = "RFQ logged."
+
+			must have Node_ID
+			(
+				type = text
+				displayname = "Node ID"
+				maxchar = 20
+			)
+			must have Buyer_Name
+			(
+				type = text
+				displayname = "Buyer Name"
+				maxchar = 100
+			)
+			must have Buyer_Email
+			(
+				type = email
+				displayname = "Buyer Email"
+				maxchar = 150
+			)
+			must have Target_Qty
+			(
+				type = number
+				displayname = "Target Qty"
+				maxchar = 10
+			)
+			Dosage_Form
+			(
+				type = text
+				displayname = "Dosage Form"
+				maxchar = 100
+			)
+			Source_Page
+			(
+				type = url
+				displayname = "Source Page"
+				enable  linkname
+			)
+			Status
+			(
+				type = picklist
+				displayname = "Status"
+				maxchar = 100
+				values = {"New","Contacted","Quoted","Closed"}
+				initial value = "New"
+			)
+
+			actions
+			{
+				on add
+				{
+					submit
+					(
+						type = submit
+						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+						type = submit
+						displayname = "Update"
+					)
+					cancel
+					(
+						type = cancel
+						displayname = "Cancel"
+					)
+				}
+			}
+		}
+	}
+
+	reports
+	{
+		list All_Plants
+		{
+			displayName = "All Plants (internal)"
+			show all rows from Plant_Vault
+			(
+				Node_ID as "Node ID"
+				Plant_Name as "Plant Name"
+				Factory_Address as "Factory Address"
+				Drug_License_No as "Drug License No."
+				Site_Master_File as "Site Master File"
+				Cluster_Code as "Cluster Code"
+				Dosage_Form as "Dosage Form"
+				Certification as "Certification"
+				MOQ as "MOQ (units)"
+				MOQ_Unit as "MOQ Unit"
+				Sync_Status as "Sync Status"
+				Commerce_Product_ID as "Commerce Product ID"
+				Sync_Log as "Sync Log"
+			)
+			filters
+			(
+				Cluster_Code
+				Dosage_Form
+				Sync_Status
+			)
+			sort by
+			(
+				Node_ID ascending
+			)
+		}
+		list Masked_Nodes
+		{
+			displayName = "Masked Nodes (public view)"
+			show all rows from Plant_Vault
+			(
+				Node_ID as "Node ID"
+				Dosage_Form as "Dosage Form"
+				Certification as "Certification"
+				MOQ as "MOQ (units)"
+				Sync_Status as "Sync Status"
+			)
+			sort by
+			(
+				Node_ID ascending
+			)
+		}
+		list All_RFQs
+		{
+			displayName = "All RFQs"
+			show all rows from RFQ_Requests
+			(
+				Node_ID as "Node ID"
+				Buyer_Name as "Buyer Name"
+				Buyer_Email as "Buyer Email"
+				Target_Qty as "Target Qty"
+				Dosage_Form as "Dosage Form"
+				Source_Page as "Source Page"
+				Status as "Status"
+			)
+			filters
+			(
+				Node_ID
+				Status
+			)
+		}
+	}
+
+	web
+	{
+		forms
+		{
+			form Plant_Vault
+			{
+				label placement = left
+			}
+			form RFQ_Requests
+			{
+				label placement = left
+			}
+		}
+		menu
+		{
+			space Space
+			{
+				displayname = "Space"
+				icon = "objects-spaceship"
+
+				section Vault
+				{
+					displayname = "Vault"
+					icon = "tech-desktop"
+					form  Plant_Vault
+					{
+						icon = "tech-desktop"
+					}
+					report All_Plants
+					{
+						icon = "design-todo"
+					}
+					report Masked_Nodes
+					{
+						icon = "design-todo"
+					}
+				}
+				section RFQs
+				{
+					displayname = "RFQs"
+					icon = "tech-desktop"
+					form  RFQ_Requests
+					{
+						icon = "tech-desktop"
+					}
+					report All_RFQs
+					{
+						icon = "design-todo"
+					}
+				}
+			}
+			preference
+			{
+				icon
+				{
+					style = solid
+					show = {space,section,component}
+				}
+			}
+		}
+	}
+}

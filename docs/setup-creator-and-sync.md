@@ -3,7 +3,7 @@
 Files in this folder:
 - `docs/creator-schema.md` – forms, fields, reports
 - `deluge/02_generate_node_id.dg` – Node ID workflow + On Success hooks
-- `deluge/03_push_to_commerce.dg` – `sync.pushNodeToCommerce` and `sync.resyncAll`
+- `deluge/03_push_to_commerce.dg` – `pushNodeToCommerce` and `resyncAll`
 
 Items marked **[GUESS]** in the files are assumptions to check in your account.
 
@@ -13,7 +13,7 @@ Items marked **[GUESS]** in the files are assumptions to check in your account.
 3. Hide `Node_Seq`, `Node_ID`, `Commerce_Product_ID`, `Sync_Status`, `Sync_Log` on the add form (they're set by script).
 
 ## 2. Commerce store prep (≈15 min)
-1. In Zoho Commerce, create the store if not done. Use the same Zoho account (same data center, .in or .com).
+1. In Zoho Commerce, create the store if not done. Use the same Zoho account on the India data center (zoho.in).
 2. Settings > Items > Fields > **+ New Field**, create 5 product custom fields (Text Box unless noted):
    `Node ID`, `Dosage Form` (Dropdown with the same choices as Creator), `Certification`, `MOQ` (Number), `MOQ Band` (Dropdown: Under 10K, 10K - 50K, 50K - 1L, 1L+). Turn on "show in store" for each.
 3. Get each field's `customfield_id`: easiest is to create one test product by hand, fill the fields, then GET `/store/api/v1/products/{id}` and read `custom_fields[].customfield_id`. Paste them into the CONFIG block of `deluge/03_push_to_commerce.dg`.
@@ -34,10 +34,10 @@ Items marked **[GUESS]** in the files are assumptions to check in your account.
 5. Connect and authorize with the account that owns the store.
 
 ## 4. Deluge
-1. Microservices > Functions > New Function: namespace `sync`, paste both functions from `deluge/03_push_to_commerce.dg`, fill CONFIG, save.
+1. Microservices > Functions > New Function: namespace Default, paste both functions from `deluge/03_push_to_commerce.dg`, fill CONFIG, save.
 2. Workflow > Form Workflows:
    - `Plant_Vault`, Created, **Validations on form submission** → paste Workflow 1 from `deluge/02_generate_node_id.dg`.
-   - `Plant_Vault`, Created or Edited, **Successful form submission** → `thisapp.sync.pushNodeToCommerce(input.ID);`
+   - `Plant_Vault`, Created or Edited, **Successful form submission** → `thisapp.pushNodeToCommerce(input.ID);`
    - `RFQ_Requests`, Created, **Successful form submission** → Workflow 3 block (uncomment).
 3. Test: add a plant with cluster `BD`. Expect `NODE-BD-01`, `Sync_Status = Synced`, and a product named `NODE-BD-01 | Tablet CDMO Node` in Commerce. Add a second BD plant → `NODE-BD-02`; a GJ plant → `NODE-GJ-01`.
 4. If Sync fails, read `Sync_Log` (it stores the API response). Common causes: wrong data center domain, wrong org ID, missing scope, or a `customfield_id` typo.
