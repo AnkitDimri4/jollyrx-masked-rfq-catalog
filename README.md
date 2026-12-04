@@ -24,13 +24,16 @@ Real plant data lives only in a private Zoho Creator vault. Each plant gets an a
 | ![Home](docs/screenshots/01-home.jpg) | ![Catalog](docs/screenshots/02-catalog.jpg) |
 | **Node page (no price, no cart)** | **Quote request overlay** |
 | ![Product](docs/screenshots/03-product.jpg) | ![Quote form](docs/screenshots/04-quote-form.jpg) |
-| **Creator vault (private, fictional data)** | **RFQs logged by Node ID** |
-| ![Vault](docs/screenshots/05-creator-vault.jpg) | ![RFQs](docs/screenshots/06-creator-rfqs.jpg) |
+| **Creator vault (private, fictional data)** | **Masked Nodes with Molecule (Creator only)** |
+| ![Vault](docs/screenshots/05-creator-vault.jpg) | ![Masked Nodes](docs/screenshots/08-creator-masked-nodes.jpg) |
+| **RFQs logged by Node ID** | |
+| ![RFQs](docs/screenshots/06-creator-rfqs.jpg) | |
 
 ## Requirements checklist
 
 | Brief requirement | Status | Where it is built |
 |---|:-:|---|
+| Creator form: Real Plant Name, Factory Address, License No. mapped to a Masked Node ID, plus public specs Molecule, Dosage Form, Certification (WHO-GMP / Schedule M), MOQ | ✅ | `Plant_Vault` form, 9 fictional plants; fields in [docs/creator-schema.md](docs/creator-schema.md) |
 | Private Zoho Creator vault for real plant data | ✅ | Creator app *JollyRx Vault*, schema in [docs/creator-schema.md](docs/creator-schema.md) |
 | Deluge generates anonymised Node IDs | ✅ | [deluge/02_generate_node_id.dg](deluge/02_generate_node_id.dg) |
 | Only masked fields sync to Zoho Commerce | ✅ | [deluge/03_push_to_commerce.dg](deluge/03_push_to_commerce.dg) (allow-list) |

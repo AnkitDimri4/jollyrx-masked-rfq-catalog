@@ -1,0 +1,8 @@
+# Language stats: Deluge has no GitHub linguist grammar; its syntax is closest to Java.
+*.dg      linguist-language=Java linguist-detectable=true
+*.ds      linguist-detectable=false
+docs/**   linguist-documentation
+samples/** linguist-vendored
+*.mp4     binary
+*.jpg     binary
+*.png     binary
