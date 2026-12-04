@@ -188,4 +188,4 @@ Full policy: [SECURITY.md](SECURITY.md).
 
 ---
 
-<p align="center">Created by <b>Ankit Dimri</b> · © 2024–2026 · All rights reserved</p>
+<p align="center">Created by <b>Ankit Dimri</b> · © 2026 · All rights reserved</p>
